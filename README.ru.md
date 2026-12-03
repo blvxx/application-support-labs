@@ -24,6 +24,12 @@
 - **API и интеграции:** HTTP, REST, Postman, DNS, TLS, TCP/IP, Nginx и webhooks.
 - **Автоматизация:** Python, PowerShell, анализ логов и повторяемые проверки.
 
+## С чего начать: Application Support L2 Engineering Lab
+
+[Открыть L2-лабораторию](./application-support-l2-lab/) · [Гид для рекрутера](./docs/recruiter-guide-application-support.md)
+
+Инженерный кейс по расследованию API-сбоев, анализу логов по correlation ID, проверкам целостности данных в PostgreSQL, безопасной эскалации и восстановлению. Включает Python CLI без внешних зависимостей, unit-тесты, синтетические JSONL-логи, read-only SQL и подробный runbook.
+
 ## Избранные проекты
 
 ### 1. Help Desk & Service Desk Operations Lab

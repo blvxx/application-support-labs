@@ -33,6 +33,12 @@ The following is a concise summary of my work history; the projects below are se
 - **Web and infrastructure:** HTTP, REST, Postman, DNS, TLS, TCP/IP, Nginx and application connectivity.
 - **Automation:** Python scripts, PowerShell diagnostics, log triage, reconciliation and repetitive checks.
 
+## Start here: Application Support L2 Engineering Lab
+
+[Open the L2 lab](./application-support-l2-lab/) · [Recruiter guide](./docs/recruiter-guide-application-support.md)
+
+A focused engineering case study covering API failure analysis, correlation-ID log triage, PostgreSQL data-integrity checks, safe escalation and incident recovery. Includes a standard-library Python CLI, unit tests, synthetic JSONL evidence, read-only SQL and a detailed runbook.
+
 ## Selected projects
 
 ### 1. Help Desk & Service Desk Operations Lab

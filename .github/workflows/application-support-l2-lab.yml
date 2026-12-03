@@ -1,0 +1,36 @@
+name: Application Support L2 Lab
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "application-support-l2-lab/**"
+      - ".github/workflows/application-support-l2-lab.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "application-support-l2-lab/**"
+      - ".github/workflows/application-support-l2-lab.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Compile Python sources
+        run: python -m compileall -q application-support-l2-lab/src application-support-l2-lab/tests
+      - name: Run unit tests
+        run: python -m unittest discover -s application-support-l2-lab/tests -v
+      - name: Smoke-test JSON report
+        run: |
+          python application-support-l2-lab/src/log_triage.py \
+            --input application-support-l2-lab/samples/payment-api.jsonl --json > "$RUNNER_TEMP/report.json"
+          python -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['summary']['http_5xx'] == 3; assert d['summary']['slow_events'] == 4" "$RUNNER_TEMP/report.json"
