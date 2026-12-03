@@ -1,0 +1,7 @@
+{"timestamp":"2026-12-03T10:00:00Z","level":"INFO","service":"payments-api","endpoint":"/v1/payments","status":200,"duration_ms":118,"request_id":"req-a100","message":"payment lookup completed"}
+{"timestamp":"2026-12-03T10:00:01Z","level":"INFO","service":"payments-api","endpoint":"/v1/payments","status":200,"duration_ms":142,"request_id":"req-a101","message":"payment lookup completed"}
+{"timestamp":"2026-12-03T10:00:02Z","level":"ERROR","service":"payments-api","endpoint":"/v1/payments","status":503,"duration_ms":1810,"request_id":"req-a102","message":"upstream connection pool exhausted"}
+{"timestamp":"2026-12-03T10:00:03Z","level":"ERROR","service":"payments-api","endpoint":"/v1/payments","status":504,"duration_ms":2200,"request_id":"req-a103","message":"upstream request timeout"}
+{"timestamp":"2026-12-03T10:00:04Z","level":"WARN","service":"payments-api","endpoint":"/v1/webhooks","status":202,"duration_ms":1105,"request_id":"req-a104","message":"webhook accepted; processing delayed"}
+{"timestamp":"2026-12-03T10:00:05Z","level":"INFO","service":"payments-api","endpoint":"/health","status":200,"duration_ms":8,"request_id":"req-a105","message":"health check passed"}
+{"timestamp":"2026-12-03T10:00:06Z","level":"ERROR","service":"payments-api","endpoint":"/v1/payments","status":503,"duration_ms":1940,"request_id":"req-a106","message":"upstream connection pool exhausted"}
