@@ -22,9 +22,9 @@ This portfolio demonstrates engineering practices through source code, tests, SQ
 
 | Competency | Evidence | What a reviewer can verify |
 |---|---|---|
-| Incident triage and ownership | L2 incident runbook, production incident simulator | Impact framing, timeline, severity reasoning, escalation package |
+| Incident triage and ownership | L2 incident runbook, sample incident report, production incident simulator | Impact framing, timeline, severity reasoning, competing hypotheses, escalation package |
 | API troubleshooting | Fintech sandbox, L2 JSONL scenario | HTTP status, latency, request IDs, dependency failure patterns |
-| Log investigation | src/log_triage.py and unit tests | Parsing, malformed input handling, correlation filtering, endpoint summaries |
+| Log investigation | src/log_triage.py and unit tests | Parsing, malformed input handling, correlation filtering, endpoint summaries, p95 latency and 5xx rate |
 | SQL diagnostics | sql/investigation.sql, incident lab | Read-only transaction, bounded windows, joins, duplicates, orphan records |
 | Linux and networking | Linux Support Engineering Lab | systemd, journalctl, Nginx, DNS, TLS, ports, resource pressure |
 | Help Desk operations | Help Desk Operations Lab | Intake, user communication, safe diagnostics, handover and closure |

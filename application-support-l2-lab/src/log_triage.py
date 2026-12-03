@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import statistics
 import sys
 from collections import Counter, defaultdict
@@ -26,6 +27,24 @@ class Event:
     duration_ms: float | None
     request_id: str | None
     message: str
+
+
+def percentile(values: list[float], percentile_rank: float) -> float | None:
+    """Return a documented nearest-rank percentile; None for an empty sample."""
+    if not values:
+        return None
+    if not 0 < percentile_rank <= 100:
+        raise ValueError("percentile_rank must be in (0, 100]")
+    ordered = sorted(values)
+    rank = max(1, math.ceil((percentile_rank / 100) * len(ordered)))
+    return round(ordered[rank - 1], 2)
+
+
+def rate_percent(numerator: int, denominator: int) -> float | None:
+    """Return a percentage without inventing a value for a zero denominator."""
+    if denominator == 0:
+        return None
+    return round((numerator / denominator) * 100, 2)
 
 
 def parse_event(raw: dict[str, Any]) -> Event:
@@ -85,17 +104,22 @@ def analyze(events: Iterable[Event], slow_ms: float, request_id: str | None = No
         by_endpoint[row.endpoint].append(row)
 
     latencies = [row.duration_ms for row in rows if row.duration_ms is not None]
-    errors = [row for row in rows if row.status is not None and row.status >= 500]
+    status_rows = [row for row in rows if row.status is not None]
+    errors = [row for row in status_rows if row.status >= 500]
     slow = [row for row in rows if row.duration_ms is not None and row.duration_ms >= slow_ms]
 
     endpoint_summary = {}
     for endpoint, endpoint_rows in sorted(by_endpoint.items()):
         durations = [row.duration_ms for row in endpoint_rows if row.duration_ms is not None]
+        endpoint_statuses = [row for row in endpoint_rows if row.status is not None]
+        endpoint_errors = sum(1 for row in endpoint_statuses if row.status >= 500)
         endpoint_summary[endpoint] = {
             "events": len(endpoint_rows),
-            "http_5xx": sum(1 for row in endpoint_rows if row.status is not None and row.status >= 500),
+            "http_5xx": endpoint_errors,
+            "http_5xx_rate_percent": rate_percent(endpoint_errors, len(endpoint_statuses)),
             "slow_events": sum(1 for row in endpoint_rows if row.duration_ms is not None and row.duration_ms >= slow_ms),
             "avg_duration_ms": round(statistics.fmean(durations), 2) if durations else None,
+            "p95_duration_ms": percentile(durations, 95),
         }
 
     evidence = []
@@ -115,13 +139,17 @@ def analyze(events: Iterable[Event], slow_ms: float, request_id: str | None = No
             "http_statuses": dict(sorted(statuses.items())),
             "log_levels": dict(sorted(levels.items())),
             "http_5xx": len(errors),
+            "http_5xx_rate_percent": rate_percent(len(errors), len(status_rows)),
             "slow_events": len(slow),
             "avg_duration_ms": round(statistics.fmean(latencies), 2) if latencies else None,
+            "p95_duration_ms": percentile(latencies, 95),
+            "latency_sample_count": len(latencies),
+            "http_status_sample_count": len(status_rows),
         },
         "endpoints": endpoint_summary,
         "evidence": evidence,
         "matched_events": [asdict(row) for row in rows],
-        "interpretation": "Evidence summary only. Confirm causality with traces, dependency health, deployment history and data checks before declaring root cause.",
+        "interpretation": "Evidence summary only. Confirm causality with traces, dependency health, deployment history and data checks before declaring root cause. Percentiles and rates are descriptive for this selected sample, not statistically valid SLOs.",
     }
 
 
@@ -145,8 +173,8 @@ def main() -> int:
     else:
         summary = report["summary"]
         print("APPLICATION SUPPORT — LOG TRIAGE")
-        print(f"Events: {summary['events']} | HTTP 5xx: {summary['http_5xx']} | Slow: {summary['slow_events']}")
-        print(f"Average duration: {summary['avg_duration_ms']} ms")
+        print(f"Events: {summary['events']} | HTTP 5xx: {summary['http_5xx']} ({summary['http_5xx_rate_percent']}%) | Slow: {summary['slow_events']}")
+        print(f"Average duration: {summary['avg_duration_ms']} ms | p95: {summary['p95_duration_ms']} ms")
         for item in report["evidence"]:
             print(f"- {item}")
         for issue in issues:
