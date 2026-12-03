@@ -49,7 +49,7 @@ The parser reports malformed JSONL rows separately, filters by request ID and su
 | Retries | Are retries amplifying load or causing duplicate side effects? |
 | Queue/webhook | Is the event accepted, processed, retried, dead-lettered or missing? |
 
-Use the [read-only PostgreSQL investigation pack](../sql/investigation.sql) to inspect state, duplicates, orphan events and audit history. Replace placeholders with bound parameters in the approved SQL client. Never concatenate untrusted input into SQL.
+Use the [read-only PostgreSQL investigation pack](../sql/investigation.sql) to inspect state, duplicates, orphan events and audit history. The examples use psycopg-style named placeholders (for example, `%(window_start)s`); bind values through the approved SQL client. Never concatenate untrusted input into SQL.
 
 ## 4. Data-integrity checks
 
