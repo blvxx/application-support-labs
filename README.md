@@ -1,5 +1,7 @@
 # Application Support, Technical Support & Help Desk — Portfolio Labs
 
+[Русская версия](./README.ru.md)
+
 > **Portfolio navigation:** the concise employer-facing introduction now lives in the [single career portfolio](https://blvxx.github.io/portfolio/). This repository is the supporting technical evidence library: source code, labs, runbooks, synthetic incidents and CI checks. It is not a separate employer portfolio.
 
 
