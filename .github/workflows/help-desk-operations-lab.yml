@@ -22,6 +22,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Validate interactive simulator JavaScript
+        shell: pwsh
+        run: |
+          $html = Get-Content "help-desk-operations-lab/ticket-simulator/index.html" -Raw
+          $match = [regex]::Match($html, '(?s)<script>(.*?)</script>')
+          if (-not $match.Success) { throw "Simulator script was not found." }
+          $scriptPath = Join-Path $env:RUNNER_TEMP "ticket-simulator.js"
+          Set-Content -LiteralPath $scriptPath -Value $match.Groups[1].Value -Encoding utf8
+          node --check $scriptPath
       - name: Parse PowerShell script
         shell: pwsh
         run: |
