@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from log_triage import Event, analyze, load_events, parse_event
+from log_triage import Event, analyze, load_events, parse_event, percentile, rate_percent
 
 
 def event(status=200, duration=120, request_id="req-1", level="INFO", endpoint="/v1/payments"):
@@ -47,6 +47,17 @@ class AnalyzeTests(unittest.TestCase):
         report = analyze([], 1000)
         self.assertEqual(report["summary"]["events"], 0)
         self.assertIsNone(report["summary"]["avg_duration_ms"])
+
+    def test_reports_nearest_rank_p95_and_5xx_rate(self):
+        report = analyze([event(200, 100), event(503, 2000), event(504, 3000)], 1000)
+        self.assertEqual(report["summary"]["p95_duration_ms"], 3000)
+        self.assertEqual(report["summary"]["http_5xx_rate_percent"], 66.67)
+        self.assertEqual(report["summary"]["latency_sample_count"], 3)
+
+    def test_percentile_and_rate_handle_empty_samples(self):
+        self.assertIsNone(percentile([], 95))
+        self.assertIsNone(rate_percent(0, 0))
+        self.assertEqual(percentile([10, 20, 30, 40], 95), 40)
 
 
 class JsonlTests(unittest.TestCase):
