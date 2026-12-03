@@ -37,7 +37,7 @@ The following is a concise summary of my work history; the projects below are se
 
 [Open the L2 lab](./application-support-l2-lab/) · [Recruiter guide](./docs/recruiter-guide-application-support.md)
 
-A focused engineering case study covering API failure analysis, correlation-ID log triage, PostgreSQL data-integrity checks, safe escalation and incident recovery. Includes a standard-library Python CLI, unit tests, synthetic JSONL evidence, read-only SQL and a detailed runbook.
+A focused engineering case study covering API failure analysis, correlation-ID log triage, PostgreSQL data-integrity checks, safe escalation and incident recovery. Includes a standard-library Python CLI, unit tests, synthetic JSONL evidence, read-only SQL, a sample RCA report, p95 latency and HTTP 5xx-rate calculations, and a detailed runbook. All metrics are sample-only, not production SLOs.
 
 ## Selected projects
 
