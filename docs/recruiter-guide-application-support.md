@@ -41,7 +41,7 @@ python application-support-l2-lab/src/log_triage.py --input application-support-
 python application-support-l2-lab/src/log_triage.py --input application-support-l2-lab/samples/payment-api.jsonl --request-id req-a102 --json
 ~~~
 
-Expected synthetic sample: 7 events, 2 HTTP 5xx events and 4 events at or above the 1000 ms latency threshold. These counts describe the checked-in sample only, not service performance.
+Expected synthetic sample: 7 events, 3 HTTP 5xx events and 4 events at or above the 1000 ms latency threshold. These counts describe the checked-in sample only, not service performance.
 
 ## How to discuss the level honestly
 
