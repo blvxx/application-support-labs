@@ -1,0 +1,48 @@
+name: Help Desk Windows Diagnostics
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "help-desk-operations-lab/**"
+      - ".github/workflows/help-desk-operations-lab.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "help-desk-operations-lab/**"
+      - ".github/workflows/help-desk-operations-lab.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  powershell:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Parse PowerShell script
+        shell: pwsh
+        run: |
+          $path = "help-desk-operations-lab/scripts/collect_windows_diagnostics.ps1"
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path $path), [ref]$tokens, [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.ToString() }
+            exit 1
+          }
+      - name: Run read-only diagnostic smoke test
+        shell: pwsh
+        run: |
+          $output = Join-Path $env:RUNNER_TEMP "hookstorm-helpdesk-diagnostics"
+          ./help-desk-operations-lab/scripts/collect_windows_diagnostics.ps1 -OutputDirectory $output
+          $report = Get-ChildItem -LiteralPath $output -Filter "windows-diagnostics-*.txt"
+          if (-not $report) { throw "Diagnostics report was not created." }
+          $content = Get-Content -LiteralPath $report.FullName -Raw
+          if ($content -notmatch "read-only local diagnostics") {
+            throw "Expected read-only diagnostics marker was not found."
+          }
