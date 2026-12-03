@@ -1,31 +1,53 @@
-# Application Support Labs — Linux Troubleshooting & Incident Investigation
+# Application Support, Technical Support & Help Desk — Portfolio Labs
 
 > **Portfolio navigation:** the concise employer-facing introduction now lives in the [single career portfolio](https://blvxx.github.io/portfolio/). This repository is the supporting technical evidence library: source code, labs, runbooks, synthetic incidents and CI checks. It is not a separate employer portfolio.
 
 
-**Application Support L2 · Support Engineering · Linux · SQL · Incident Investigation**
+**Application Support L2 · Technical Support · Help Desk / Service Desk · Linux · Windows · SQL · Incident Investigation**
 
-Hands-on Application Support evidence: Linux troubleshooting labs, application and infrastructure incident investigations, SQL checks, log triage, safe recovery and operational runbooks. My approach combines impact assessment, evidence collection, safe recovery, clear escalation and post-fix verification.
+Practical evidence for Application Support, Technical Support and Help Desk roles: Windows/Linux troubleshooting, ticket triage, identity and access checks, API/SQL diagnostics, incident investigation, safe recovery and clear handovers. The labs complement my professional support and system-administration experience.
 
-**Target roles:** Application Support Engineer L2 · Production Support Engineer · Technical Support Engineer · Support Engineer
+**Target roles:** Application Support Engineer · Production Support Engineer · Technical Support Engineer L1/L2 · Help Desk Specialist · Service Desk Analyst · IT Support Specialist
 
 [GitHub profile](https://github.com/blvxx) · [Email](mailto:blvx8x@gmail.com) · [Telegram](https://t.me/blvlxx)
 
+## Professional experience
+
+The following is a concise summary of my work history; the projects below are separate practice labs and are labelled as such.
+
+- **L2 Technical Support / QA Engineer — FinTech / B2B SaaS startup** · May–October 2026 · project contract (GPH). Supported B2B clients with integration, API and account-access incidents; checked REST APIs in Postman; investigated PostgreSQL data with SQL; reviewed Linux web-service and microservice logs; wrote Python checks; documented defects in Jira; performed regression and integration testing.
+- **Technical Support Specialist — Delivery Club** · September–November 2024. Handled up to 60+ user requests per shift in text channels; investigated technical issues using logs and SQL transaction checks; prepared reproducible bug reports in Jira/Bitrix24 and performed functional/regression checks of mobile-app updates.
+- **System Administrator (DevOps-related tasks) — East West Fitness** · December 2022–May 2024. Supported Linux/Windows servers, LAN and employee workstations; managed accounts and permissions in Active Directory and corporate services; automated routine work with Python; checked the corporate website and integrations.
+
+**Total experience stated in my November 2026 resume: 2 years 3 months.** Employer details and dates are kept consistent with the resume; no unverified production metrics are claimed.
+
 ## Core support capabilities
 
+- **Help Desk / Service Desk:** user communication, ticket intake, prioritisation, troubleshooting, escalation, handover and closure notes.
+- **Windows & identity:** Windows workstation support, Active Directory account/access administration, permissions and endpoint diagnostics.
 - **Linux:** systemd, journalctl, process/service diagnostics, permissions and networking.
-- **Logs and troubleshooting:** filtering, timeline reconstruction, correlation IDs and evidence capture.
+- **Logs and troubleshooting:** filtering, timeline reconstruction, correlation IDs, evidence capture and incident triage.
 - **SQL and data diagnostics:** PostgreSQL queries, joins, aggregation, reconciliation and consistency checks.
-- **Web and infrastructure:** HTTP, REST, DNS, TLS, TCP/IP, Nginx and application connectivity.
-- **Monitoring:** Prometheus, Grafana, metrics, health checks and dependency visibility.
-- **Incident process:** impact/severity assessment, reproduction, escalation, RCA, runbooks and recovery verification.
-- **Automation:** Python scripts for log triage, reconciliation and repetitive diagnostics.
+- **Web and infrastructure:** HTTP, REST, Postman, DNS, TLS, TCP/IP, Nginx and application connectivity.
+- **Automation:** Python scripts, PowerShell diagnostics, log triage, reconciliation and repetitive checks.
 
 ## Selected projects
 
+### 1. Help Desk & Service Desk Operations Lab
+
+[Open project](./help-desk-operations-lab/)
+
+A practical casebook for L1/L2 IT support, with eight ticket simulations and a safe Windows diagnostics script.
+
+Evidence includes:
+- Account lockout, access permissions, VPN, DNS/network, application launch, printer, email sync and workstation performance cases.
+- Ticket intake, internal-note, user-response, escalation and closure templates.
+- Triage checklist, illustrative priority matrix and clear L1/L2 escalation boundaries.
+- PowerShell script for local read-only Windows, disk, adapter, DNS and TCP checks.
+
 The source projects, tests, runbooks and supporting documentation are included in this repository. The project folders preserve their original paths so their local run commands and relative documentation links continue to work.
 
-### 1. Linux Support Engineering Lab
+### 2. Linux Support Engineering Lab
 
 [Open project](./support-engineering-lab/)
 
@@ -37,7 +59,7 @@ Evidence includes:
 - Synthetic sample logs and unit tests.
 - Incident report and handover templates.
 
-### 2. Incident Investigation Lab
+### 3. Incident Investigation Lab
 
 [Open project](./incident-lab/)
 
@@ -49,7 +71,7 @@ Evidence includes:
 - Python diagnostic utilities and test coverage.
 - Recovery and reconciliation runbooks.
 
-### 3. Fintech Support & QA Lab
+### 4. Fintech Support & QA Lab
 
 [Open project](./fintech-support-qa-lab/)
 
@@ -62,7 +84,7 @@ Evidence includes:
 - Synthetic logs and a Python log-analysis CLI.
 - Docker Compose and GitHub Actions checks.
 
-### 4. Support Operations Analytics
+### 5. Support Operations Analytics
 
 [Open project](./support-operations-analytics/)
 
@@ -74,19 +96,19 @@ Topics:
 - Backlog age and workload distribution.
 - Data-quality checks and metric caveats.
 
-### 5. SQL + Python Data Analytics
+### 6. SQL + Python Data Analytics
 
 [Open project](./data-analytics/)
 
 A PostgreSQL/Python data workflow with validation, KPI calculations, tests and CSV/JSON reporting. The dataset is synthetic.
 
-### 6. Delivery and UAT Simulation
+### 7. Delivery and UAT Simulation
 
 [Open documentation](./docs/delivery-simulation/)
 
 A fictional support-operations automation delivery package with product brief, prioritised backlog, change request, review record, UAT handover and incident retrospective. All stakeholders and approvals are simulated, not real client work.
 
-### 7. FinTech Service Diagnostics
+### 8. FinTech Service Diagnostics
 
 [Open project](https://github.com/blvxx/qa-engineering-labs/tree/main/fintech-qa-platform)
 
@@ -94,7 +116,7 @@ A complementary payment/ledger sandbox with service health checks, PostgreSQL, D
 
 [CI workflow](https://github.com/blvxx/qa-engineering-labs/actions/workflows/fintech-qa-platform.yml)
 
-### 8. Production Incident Simulator — Alert to RCA
+### 9. Production Incident Simulator — Alert to RCA
 
 [Open project](./production-incident-simulator/)
 
@@ -108,7 +130,7 @@ Evidence includes:
 
 [Successful CI workflow](https://github.com/blvxx/application-support-labs/actions/workflows/production-incident-simulator.yml)
 
-### 9. Games Support Casebook
+### 10. Games Support Casebook
 
 [Open casebook](./games-support-casebook/)
 
