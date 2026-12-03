@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Интерактивный учебный симулятор Help Desk: приём обращения, диагностика, решение и эскалация.">
+<title>Help Desk Ticket Simulator — Application Support Lab</title>
+<style>
+:root{color-scheme:light;--ink:#17212b;--muted:#667482;--line:#e6ebef;--soft:#f6f8fa;--accent:#245bdb;--accent-soft:#edf3ff;--green:#147d54;--amber:#9a6413;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:#fbfcfd;color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,textarea,select{font:inherit}button{cursor:pointer}.shell{max-width:1080px;margin:0 auto;padding:44px 24px 72px}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:42px}.eyebrow{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.08;letter-spacing:-.04em;margin:10px 0 12px}.intro{max-width:650px;color:var(--muted);font-size:16px;margin:0}
+.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:12px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:26px;align-items:start}
+.panel,.step-card{background:var(--white);border:1px solid var(--line);border-radius:18px}
+.sidebar{padding:20px;position:sticky;top:20px}.sidebar h2{font-size:14px;margin:0 0 14px}
+.scenario{width:100%;text-align:left;background:transparent;border:0;border-radius:11px;padding:12px;margin:3px 0;color:var(--ink)}
+.scenario:hover{background:var(--soft)}.scenario[aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
+.scenario strong{display:block;font-size:13px}.scenario small{color:var(--muted);font-size:12px}
+.notice{margin-top:20px;padding:12px;border-radius:12px;background:var(--soft);color:var(--muted);font-size:12px}
+.main{min-width:0}.ticket-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:4px 0 18px}.ticket-head h2{font-size:19px;margin:0}.ticket-id{font:12px ui-monospace,monospace;color:var(--muted)}
+.progress{height:5px;background:var(--line);border-radius:9px;overflow:hidden;margin:16px 0 24px}.progress span{display:block;height:100%;background:var(--accent);width:25%;transition:width .2s}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.step-tag{font-size:12px;color:var(--muted);padding:5px 9px;border-radius:20px;background:var(--soft)}.step-tag.active{background:var(--accent-soft);color:var(--accent);font-weight:650}.step-tag.done{color:var(--green)}
+.step-card{padding:clamp(20px,4vw,30px);min-height:340px}.step-card h3{font-size:21px;letter-spacing:-.02em;margin:0 0 7px}.sub{color:var(--muted);margin:0 0 22px}
+.request{padding:16px 18px;border-left:3px solid #c9d8fa;background:#f8faff;border-radius:0 12px 12px 0;margin:18px 0 22px}.request small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+ul.checks{padding:0;list-style:none;margin:0;display:grid;gap:11px}.checks label{display:flex;gap:11px;align-items:flex-start;cursor:pointer}.checks input{margin-top:5px;accent-color:var(--accent)}.checks span{flex:1}
+textarea{width:100%;min-height:88px;border:1px solid var(--line);border-radius:11px;padding:12px;resize:vertical;color:var(--ink);background:white}
+.field-label{display:block;font-weight:650;font-size:13px;margin:20px 0 8px}
+.callout{padding:13px 15px;border-radius:12px;background:var(--soft);font-size:13px;color:var(--muted);margin-top:18px}.callout.warn{background:#fff8eb;color:#80550f}
+.actions{display:flex;justify-content:space-between;gap:12px;margin-top:22px}.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;font-weight:650;color:var(--ink)}.btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn:disabled{opacity:.35;cursor:not-allowed}
+.result{display:grid;gap:12px}.result-row{padding:14px;border:1px solid var(--line);border-radius:12px}.result-row b{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+footer{margin-top:30px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:760px){.shell{padding:28px 16px 50px}header{align-items:flex-start;flex-direction:column;margin-bottom:28px}.layout{grid-template-columns:1fr}.sidebar{position:static}.scenario{display:inline-block;width:auto;min-width:145px;vertical-align:top}.notice{margin-top:10px}.step-card{min-height:0}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><div><div class="eyebrow">Application Support · Practice Lab</div><h1>Разберите обращение.<br>Доведите до результата.</h1><p class="intro">Интерактивная тренировка полного цикла Help Desk: уточнение симптомов, безопасная диагностика, решение или эскалация и запись в тикете.</p></div><span class="pill">Учебная симуляция · без реальных данных</span></header>
+<div class="layout">
+<aside class="panel sidebar"><h2>Выберите обращение</h2><div id="scenario-list"></div><div class="notice">Все пользователи, системы и инциденты вымышлены. Не вводите реальные пароли, персональные или рабочие данные.</div></aside>
+<main class="main">
+<div class="ticket-head"><h2 id="scenario-title">Обращение</h2><span class="ticket-id" id="ticket-id">HD-1042 · OPEN</span></div>
+<div class="progress"><span id="progress"></span></div>
+<div class="steps" id="step-tags"></div>
+<section class="step-card" id="step-content" aria-live="polite"></section>
+<div class="actions"><button class="btn" id="back">Назад</button><button class="btn primary" id="next">Далее</button></div>
+</main></div>
+<footer>Демонстрационный проект для портфолио · Все проверки выполняются только на уровне сценария, без подключения к системам.</footer>
+</div>
+<script>
+const stages=["Принять","Уточнить","Проверить","Решить / передать","Закрыть"];
+const scenarios=[
+{id:"HD-1042",name:"VPN подключён, ресурсы недоступны",short:"Сеть и VPN",request:"«VPN показывает Connected, но внутренняя CRM и файловая папка не открываются. У коллеги всё работает».",questions:["Уточнить время начала и точный текст ошибки","Проверить, затронут ли только один пользователь или команда","Уточнить, открываются ли другие внутренние ресурсы","Записать ОС, сеть подключения и версию VPN-клиента"],checks:["Проверить доступность шлюза и DNS-разрешение внутреннего имени","Сравнить результат nslookup и доступность целевого порта с ожидаемыми значениями","Проверить время последнего успешного подключения и недавние изменения","Зафиксировать результаты команд и временную метку; не запрашивать секреты"],outcome:"Локальный DNS-результат отличается от ожидаемого; проблема ограничена одной рабочей станцией. Зафиксированы nslookup, время проверки и имя ресурса.",resolution:"Передать L2 / сетевой команде с результатами DNS и проверкой TCP. Пользователю сообщить, что VPN-туннель поднят, но доступ к конкретным внутренним ресурсам ещё проверяется.",escalate:true,why:"Требуется проверка корпоративной DNS-конфигурации или маршрутизации, которую нельзя менять без полномочий."},
+{id:"HD-1043",name:"Учётная запись заблокирована",short:"Доступ / учётная запись",request:"«Не могу войти в рабочую учётную запись. После нескольких попыток пишет, что аккаунт заблокирован».",questions:["Уточнить имя корпоративной системы и точное сообщение (без пароля)","Уточнить, когда вход работал в последний раз","Проверить, затронуты ли другие пользователи","Подтвердить личность по утверждённой процедуре, не запрашивая MFA-код"],checks:["Проверить статус учётной записи в разрешённой консоли или запросить проверку у администратора","Проверить наличие массового инцидента или плановых работ","Зафиксировать время блокировки и correlation / event ID, если доступен","Проверить, не связано ли обращение с подозрительной активностью; не обходить MFA"],outcome:"Статус учётной записи — Locked. Массового инцидента нет. Для дальнейших действий требуется стандартная проверка личности и подтверждение владельца доступа.",resolution:"Создать запрос на разблокировку по внутреннему процессу после подтверждения личности. Если причина блокировки неизвестна или есть признаки компрометации — передать в IAM / Security.",escalate:true,why:"Изменение статуса доступа требует подтверждения личности и полномочий; при подозрении на компрометацию нужен Security."},
+{id:"HD-1044",name:"Приложение не запускается после обновления",short:"Сбой приложения",request:"«После сегодняшнего обновления приложение закрывается сразу после запуска. Вчера всё работало».",questions:["Уточнить название, версию приложения и ОС","Записать точное время первого сбоя и текст ошибки","Уточнить, затронут один пользователь или несколько","Спросить, были ли изменения устройства или прав перед сбоем"],checks:["Проверить статус сервиса и известные инциденты","Собрать локальное событие ошибки и журналы приложения за нужный интервал","Сравнить версию приложения с последним успешным запуском","Не удалять профиль, логи и пользовательские данные; не переустанавливать без согласования"],outcome:"Сбой начался сразу после обновления и воспроизводится на одном устройстве. В журнале есть ошибка загрузки модуля; сервис доступен.",resolution:"Сохранить версию, временную метку и фрагмент ошибки; передать L2 / команде приложения для проверки совместимости обновления. Пользователю сообщить о ходе расследования.",escalate:true,why:"Вероятна ошибка релиза или локальной совместимости; изменение версии или откат требует согласования."}
+];
+let selected=0,stage=0,notes="",checked={};
+const $=id=>document.getElementById(id);
+function render(){
+ const s=scenarios[selected];$("scenario-title").textContent=s.name;$("ticket-id").textContent=s.id+" · "+(stage===4?"RESOLVED / HANDED OVER":"OPEN");
+ $("scenario-list").innerHTML=scenarios.map((x,i)=>'<button class="scenario" data-i="'+i+'" aria-pressed="'+(i===selected)+'"><strong>'+x.short+'</strong><small>'+x.id+'</small></button>').join("");
+ document.querySelectorAll(".scenario").forEach(b=>b.addEventListener("click",()=>{selected=+b.dataset.i;stage=0;checked={};notes="";render()}));
+ $("step-tags").innerHTML=stages.map((x,i)=>'<span class="step-tag '+(i===stage?"active":i<stage?"done":"")+'">'+(i<stage?"✓ ":"")+x+'</span>').join("");
+ $("progress").style.width=((stage+1)/stages.length*100)+"%";
+ const content=$("step-content");let html="";
+ if(stage===0)html='<h3>Примите обращение</h3><p class="sub">Сначала зафиксируйте проблему, не пытаясь сразу менять настройки.</p><div class="request"><small>Сообщение пользователя · '+s.id+'</small>'+s.request+'</div><div class="callout">Зафиксируйте краткое описание, затронутый сервис, время начала и влияние на работу. Не просите пароль или коды подтверждения.</div>';
+ if(stage===1)html='<h3>Уточните симптомы</h3><p class="sub">Отметьте вопросы, которые нужно задать до диагностики.</p>'+checks(s.questions,"q")+'<label class="field-label" for="notes">Дополнительные факты (учебные)</label><textarea id="notes" placeholder="Например: началось в 09:20, затронут один пользователь...">'+escapeHtml(notes)+'</textarea>';
+ if(stage===2)html='<h3>Проведите первичную диагностику</h3><p class="sub">Выберите безопасные проверки и сохраните наблюдаемые факты.</p>'+checks(s.checks,"c")+'<div class="callout warn">Не отключайте защиту, не меняйте права и не перезапускайте рабочие сервисы без полномочий и согласования.</div>';
+ if(stage===3)html='<h3>'+(s.escalate?"Подготовьте эскалацию":"Выполните решение")+'</h3><p class="sub">Решение должно опираться на собранные факты и границы доступа.</p><div class="result"><div class="result-row"><b>Наблюдение</b>'+s.outcome+'</div><div class="result-row"><b>Следующее действие</b>'+s.resolution+'</div><div class="result-row"><b>Почему это следующий шаг</b>'+s.why+'</div></div><div class="callout">Хорошая эскалация содержит влияние, временную шкалу, выполненные проверки, результаты и конкретный запрос к следующей линии.</div>';
+ if(stage===4)html='<h3>Обращение обработано</h3><p class="sub">Сформируйте краткую запись для тикет-системы. Это учебный пример, не реальная заявка.</p><div class="result"><div class="result-row"><b>Статус</b>'+(s.escalate?"Передано на следующую линию":"Решено")+'</div><div class="result-row"><b>Итог</b>'+s.resolution+'</div><div class="result-row"><b>Критерий закрытия</b>Пользователь получил понятный статус и следующий шаг. Закрытие — после подтверждения восстановления или принятия эскалации ответственным подразделением.</div></div><label class="field-label" for="final-note">Заметка в тикет</label><textarea id="final-note">'+escapeHtml(makeNote(s))+'</textarea><div class="actions" style="justify-content:flex-start"><button class="btn" id="copy">Скопировать заметку</button><button class="btn" id="restart">Начать сценарий заново</button></div>';
+ content.innerHTML=html;
+ $("back").disabled=stage===0;$("next").textContent=stage===3?"Завершить":stage===4?"Готово":"Далее";$("next").disabled=stage===4;
+ if(stage===1||stage===2){document.querySelectorAll('input[type=checkbox]').forEach(el=>{el.checked=!!checked[el.dataset.key];el.addEventListener("change",()=>{checked[el.dataset.key]=el.checked})});if(stage===1)$("notes").addEventListener("input",e=>notes=e.target.value)}
+ if(stage===4){$("copy").addEventListener("click",()=>copyText($("final-note").value));$("restart").addEventListener("click",()=>{stage=0;checked={};notes="";render()})}
+}
+function checks(items,prefix){return '<ul class="checks">'+items.map((x,i)=>'<li><label><input type="checkbox" data-key="'+prefix+i+'"><span>'+x+'</span></label></li>').join("")+'</ul>'}
+function makeNote(s){return "Учебный тикет "+s.id+"\nПроблема: "+s.request+"\nУточнение: "+(notes||"Требуется зафиксировать время, охват и точную ошибку.")+"\nДиагностика: "+s.outcome+"\nДействие / эскалация: "+s.resolution+"\nСледующий шаг: подтвердить восстановление или принятие обращения следующей линией.\nПримечание: синтетический сценарий для портфолио."}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function copyText(v){try{await navigator.clipboard.writeText(v);$("copy").textContent="Скопировано"}catch{$("copy").textContent="Выделите текст вручную"}}
+$("back").addEventListener("click",()=>{if(stage>0){stage--;render()}});
+$("next").addEventListener("click",()=>{if(stage<4){stage++;render()}});
+render();
+</script>
+</body></html>
