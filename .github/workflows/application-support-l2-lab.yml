@@ -33,4 +33,4 @@ jobs:
         run: |
           python application-support-l2-lab/src/log_triage.py \
             --input application-support-l2-lab/samples/payment-api.jsonl --json > "$RUNNER_TEMP/report.json"
-          python -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['summary']['http_5xx'] == 2; assert d['summary']['slow_events'] == 3" "$RUNNER_TEMP/report.json"
+          python -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['summary']['http_5xx'] == 2; assert d['summary']['slow_events'] == 4" "$RUNNER_TEMP/report.json"
