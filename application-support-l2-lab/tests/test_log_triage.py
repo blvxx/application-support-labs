@@ -1,9 +1,11 @@
 import json
 import tempfile
 import unittest
+import sys
 from pathlib import Path
 
-from src.log_triage import Event, analyze, load_events, parse_event
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from log_triage import Event, analyze, load_events, parse_event
 
 
 def event(status=200, duration=120, request_id="req-1", level="INFO", endpoint="/v1/payments"):
