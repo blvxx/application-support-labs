@@ -4,7 +4,11 @@
 
 **Целевые роли:** Application Support Engineer · Production Support Engineer · Technical Support L1/L2 · Help Desk Specialist · Service Desk Analyst · IT Support Specialist.
 
-Этот репозиторий объединяет практические лаборатории, исходный код, диагностические инструменты, runbooks и учебные инциденты. Он дополняет мой профессиональный опыт поддержки и системного администрирования; учебные кейсы отдельно обозначены как симуляции.
+Этот репозиторий объединяет практические лаборатории, исходный код, диагностические инструменты, runbooks и учебные инциденты.
+
+<!-- PROFILE_CARD_START -->
+<!-- Approved original 400x400 visual card. Add at assets/profile-card.webp without cropping or resizing. -->
+<!-- PROFILE_CARD_END --> Он дополняет мой профессиональный опыт поддержки и системного администрирования; учебные кейсы отдельно обозначены как симуляции.
 
 ## Профессиональный опыт
 
