@@ -12,7 +12,8 @@ This repository explores application-support engineering through Windows/Linux t
 <!-- PROFILE_CARD_START -->
 <!-- Approved original 400x400 visual card. Add at assets/profile-card.webp without cropping or resizing. -->
 <!-- PROFILE_CARD_END -->
-\n
+
+
 [GitHub profile](https://github.com/blvxx) · [Email](mailto:blvx8x@gmail.com) · [Telegram](https://t.me/blvlxx)
 
 ## Core support capabilities
