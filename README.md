@@ -1,31 +1,19 @@
-# Application Support, Technical Support & Help Desk — Portfolio Labs
+# Application Support Engineering Labs — Diagnostics, Incident Analysis & Automation
 
 [Русская версия](./README.ru.md)
 
-> **Portfolio navigation:** the concise employer-facing introduction now lives in the [single career portfolio](https://blvxx.github.io/portfolio/). This repository is the supporting technical evidence library: source code, labs, runbooks, synthetic incidents and CI checks. It is not a separate employer portfolio.
+> **Engineering context:** part of the [blvxx Independent Engineering lab](https://blvxx.github.io/portfolio/). This repository focuses on runnable support-engineering labs, diagnostic code, runbooks, synthetic incidents and CI evidence. [Current work](https://blvxx.github.io/portfolio/now.html) · [Project map](https://blvxx.github.io/portfolio/).
 
 
-**Application Support L2 · Technical Support · Help Desk / Service Desk · Linux · Windows · SQL · Incident Investigation**
+**Incident diagnostics · Linux / Windows · API / SQL · Log analysis · Safe recovery · Automation**
 
-Practical evidence for Application Support, Technical Support and Help Desk roles: Windows/Linux troubleshooting, ticket triage, identity and access checks, API/SQL diagnostics, incident investigation, safe recovery and clear handovers. The labs complement my professional support and system-administration experience.
+This repository explores application-support engineering through Windows/Linux troubleshooting, ticket workflows, identity and access checks, API/SQL diagnostics, incident investigation, safe recovery and clear technical handovers. Each lab is designed to be inspected and, where applicable, executed locally.
 
 <!-- PROFILE_CARD_START -->
 <!-- Approved original 400x400 visual card. Add at assets/profile-card.webp without cropping or resizing. -->
 <!-- PROFILE_CARD_END -->
-
-**Target roles:** Application Support Engineer · Production Support Engineer · Technical Support Engineer L1/L2 · Help Desk Specialist · Service Desk Analyst · IT Support Specialist
-
+\n
 [GitHub profile](https://github.com/blvxx) · [Email](mailto:blvx8x@gmail.com) · [Telegram](https://t.me/blvlxx)
-
-## Professional experience
-
-The following is a concise summary of my work history; the projects below are separate practice labs and are labelled as such.
-
-- **L2 Technical Support / QA Engineer — FinTech / B2B SaaS startup** · May–October 2026 · project contract (GPH). Supported B2B clients with integration, API and account-access incidents; checked REST APIs in Postman; investigated PostgreSQL data with SQL; reviewed Linux web-service and microservice logs; wrote Python checks; documented defects in Jira; performed regression and integration testing.
-- **Technical Support Specialist — Delivery Club** · September–November 2024. Handled up to 60+ user requests per shift in text channels; investigated technical issues using logs and SQL transaction checks; prepared reproducible bug reports in Jira/Bitrix24 and performed functional/regression checks of mobile-app updates.
-- **System Administrator (DevOps-related tasks) — East West Fitness** · December 2022–May 2024. Supported Linux/Windows servers, LAN and employee workstations; managed accounts and permissions in Active Directory and corporate services; automated routine work with Python; checked the corporate website and integrations.
-
-**Total experience stated in my November 2026 resume: 2 years 3 months.** Employer details and dates are kept consistent with the resume; no unverified production metrics are claimed.
 
 ## Core support capabilities
 
@@ -39,7 +27,7 @@ The following is a concise summary of my work history; the projects below are se
 
 ## Start here: Application Support L2 Engineering Lab
 
-[Open the L2 lab](./application-support-l2-lab/) · [Recruiter guide](./docs/recruiter-guide-application-support.md)
+[Open the L2 lab](./application-support-l2-lab/) · [Engineering map](./docs/application-support-engineering-map.md)
 
 A focused engineering case study covering API failure analysis, correlation-ID log triage, PostgreSQL data-integrity checks, safe escalation and incident recovery. Includes a standard-library Python CLI, unit tests, synthetic JSONL evidence, read-only SQL, a sample RCA report, p95 latency and HTTP 5xx-rate calculations, and a detailed runbook. All metrics are sample-only, not production SLOs.
 
