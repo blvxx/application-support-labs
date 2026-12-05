@@ -1,5 +1,9 @@
 # Application Support, Technical Support & Help Desk — Portfolio Labs
 
+<!-- PROFILE_CARD_START -->
+<!-- Shared personal card will be added after the final image is supplied. Planned path: assets/profile-card.png -->
+<!-- PROFILE_CARD_END -->
+
 [Русская версия](./README.ru.md)
 
 > **Portfolio navigation:** the concise employer-facing introduction now lives in the [single career portfolio](https://blvxx.github.io/portfolio/). This repository is the supporting technical evidence library: source code, labs, runbooks, synthetic incidents and CI checks. It is not a separate employer portfolio.
