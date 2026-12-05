@@ -1,9 +1,5 @@
 # Application Support, Technical Support & Help Desk — Portfolio Labs
 
-<!-- PROFILE_CARD_START -->
-<!-- Approved original 400x400 visual card. Add at assets/profile-card.webp without cropping or resizing. -->
-<!-- PROFILE_CARD_END -->
-
 [Русская версия](./README.ru.md)
 
 > **Portfolio navigation:** the concise employer-facing introduction now lives in the [single career portfolio](https://blvxx.github.io/portfolio/). This repository is the supporting technical evidence library: source code, labs, runbooks, synthetic incidents and CI checks. It is not a separate employer portfolio.
@@ -12,6 +8,10 @@
 **Application Support L2 · Technical Support · Help Desk / Service Desk · Linux · Windows · SQL · Incident Investigation**
 
 Practical evidence for Application Support, Technical Support and Help Desk roles: Windows/Linux troubleshooting, ticket triage, identity and access checks, API/SQL diagnostics, incident investigation, safe recovery and clear handovers. The labs complement my professional support and system-administration experience.
+
+<!-- PROFILE_CARD_START -->
+<!-- Approved original 400x400 visual card. Add at assets/profile-card.webp without cropping or resizing. -->
+<!-- PROFILE_CARD_END -->
 
 **Target roles:** Application Support Engineer · Production Support Engineer · Technical Support Engineer L1/L2 · Help Desk Specialist · Service Desk Analyst · IT Support Specialist
 
