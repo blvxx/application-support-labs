@@ -7,7 +7,7 @@
 
 **Incident diagnostics · Linux / Windows · API / SQL · Log analysis · Safe recovery · Automation**
 
-This repository explores application-support engineering through Windows/Linux troubleshooting, ticket workflows, identity and access checks, API/SQL diagnostics, incident investigation, safe recovery and clear technical handovers. Each lab is designed to be inspected and, where applicable, executed locally.
+This repository explores application-support engineering through Windows/Linux troubleshooting, ticket workflows, identity and access checks, API/SQL diagnostics, incident investigation, safe recovery and clear technical handovers. Each lab is designed to be inspected and, where applicable, executed locally. Start with the [Application Support L2 engineering case study](https://blvxx.github.io/portfolio/case-studies.html#support) for the architecture, runnable triage CLI and evidence boundaries.
 
 <!-- PROFILE_CARD_START -->
 <!-- Approved original 400x400 visual card. Add at assets/profile-card.webp without cropping or resizing. -->
