@@ -156,6 +156,12 @@ Evidence includes:
 
 All players, products, tickets and incidents are fictional practice scenarios, not real customer support records.
 
+## Incident investigation map
+
+![Incident investigation flow](./docs/incident-investigation-flow.svg)
+
+The diagram summarizes the lab workflow; detailed commands, synthetic evidence and runbooks remain in the individual case folders.
+
 ## Incident-handling workflow
 
 1. Confirm the symptom, time window, affected users and business impact.
