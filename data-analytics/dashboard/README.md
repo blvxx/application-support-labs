@@ -4,7 +4,7 @@ An interactive presentation layer for the existing synthetic e-commerce analysis
 
 ## Run locally
 
-From `portfolio/data-analytics/`:
+From `application-support-labs/data-analytics/`:
 
 ```bash
 python -m venv .venv
