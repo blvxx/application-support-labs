@@ -188,3 +188,7 @@ This portfolio contains independent practice projects, synthetic incident data a
 ---
 
 **Artem Kalinin** · [GitHub](https://github.com/blvxx)
+
+## Lab catalogue and CI boundaries
+
+See [the full lab inventory](docs/LAB-INVENTORY.md) and its machine-readable source (`lab-inventory.json`). The root inventory check validates the catalogue only; each runnable lab retains an independent environment and its own workflow.

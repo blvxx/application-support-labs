@@ -1,0 +1,57 @@
+name: Lab inventory integrity
+
+on:
+  pull_request:
+    paths:
+      - "lab-inventory.json"
+      - "docs/LAB-INVENTORY.md"
+      - "scripts/validate_lab_inventory.py"
+      - "tests/lab_inventory/**"
+      - ".github/workflows/lab-inventory.yml"
+      - "application-support-l2-lab/**"
+      - "data-analytics/**"
+      - "fintech-support-qa-lab/**"
+      - "help-desk-operations-lab/**"
+      - "incident-lab/**"
+      - "production-incident-simulator/**"
+      - "support-engineering-lab/**"
+      - "games-support-casebook/**"
+      - "support-operations-analytics/**"
+  push:
+    branches: [main]
+    paths:
+      - "lab-inventory.json"
+      - "docs/LAB-INVENTORY.md"
+      - "scripts/validate_lab_inventory.py"
+      - "tests/lab_inventory/**"
+      - ".github/workflows/lab-inventory.yml"
+      - "application-support-l2-lab/**"
+      - "data-analytics/**"
+      - "fintech-support-qa-lab/**"
+      - "help-desk-operations-lab/**"
+      - "incident-lab/**"
+      - "production-incident-simulator/**"
+      - "support-engineering-lab/**"
+      - "games-support-casebook/**"
+      - "support-operations-analytics/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-inventory-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-catalogue:
+    name: Verify lab catalogue and isolation metadata
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test inventory validator
+        run: python -m unittest discover -s tests/lab_inventory -v
+      - name: Validate child paths, workflows and evidence files
+        run: python scripts/validate_lab_inventory.py

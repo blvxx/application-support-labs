@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "description": "Root catalogue for independently maintained labs. Dependencies, databases and test commands are scoped to each child directory; do not install them at repository root or combine environments.",
+  "labs": [
+    {
+      "id": "application-support-l2",
+      "directory": "application-support-l2-lab",
+      "kind": "python",
+      "environment": "isolated child project; Python standard library",
+      "dependencies": [],
+      "validation": "automated",
+      "test_commands": [
+        "python -m unittest discover -s application-support-l2-lab/tests -v"
+      ],
+      "workflows": [
+        ".github/workflows/application-support-l2-lab.yml"
+      ],
+      "evidence": [
+        "application-support-l2-lab/tests/test_log_triage.py"
+      ]
+    },
+    {
+      "id": "data-analytics",
+      "directory": "data-analytics",
+      "kind": "python-data",
+      "environment": "isolated child project; install only data-analytics/requirements.txt",
+      "dependencies": [
+        "data-analytics/requirements.txt"
+      ],
+      "validation": "automated",
+      "test_commands": [
+        "python -m pytest -q data-analytics/tests"
+      ],
+      "workflows": [
+        ".github/workflows/data-analytics.yml"
+      ],
+      "evidence": [
+        "data-analytics/tests/test_analysis.py",
+        "data-analytics/data/orders.csv"
+      ]
+    },
+    {
+      "id": "fintech-support-qa",
+      "directory": "fintech-support-qa-lab",
+      "kind": "python-postgres",
+      "environment": "isolated child project; Python dependencies and optional PostgreSQL Docker service",
+      "dependencies": [
+        "fintech-support-qa-lab/requirements.txt",
+        "fintech-support-qa-lab/docker-compose.yml"
+      ],
+      "validation": "automated",
+      "test_commands": [
+        "python -m pytest -q fintech-support-qa-lab/tests"
+      ],
+      "workflows": [
+        ".github/workflows/fintech-support-qa-lab.yml"
+      ],
+      "evidence": [
+        "fintech-support-qa-lab/tests/test_api.py",
+        "fintech-support-qa-lab/tests/test_log_analyzer.py",
+        "fintech-support-qa-lab/tests/test_postgres_integration.py"
+      ]
+    },
+    {
+      "id": "help-desk-operations",
+      "directory": "help-desk-operations-lab",
+      "kind": "powershell-html",
+      "environment": "Windows PowerShell diagnostics with a standalone static HTML ticket simulator",
+      "dependencies": [],
+      "validation": "automated",
+      "test_commands": [
+        "PowerShell syntax/static checks from the help-desk-operations workflow"
+      ],
+      "workflows": [
+        ".github/workflows/help-desk-operations-lab.yml"
+      ],
+      "evidence": [
+        "help-desk-operations-lab/scripts/collect_windows_diagnostics.ps1",
+        "help-desk-operations-lab/ticket-simulator/index.html"
+      ]
+    },
+    {
+      "id": "incident-lab",
+      "directory": "incident-lab",
+      "kind": "python-operations",
+      "environment": "isolated child project; Python standard library; multiple script entry points",
+      "dependencies": [],
+      "validation": "automated",
+      "test_commands": [
+        "python -m unittest discover -s incident-lab/scripts -p 'test_*.py' -v"
+      ],
+      "workflows": [
+        ".github/workflows/incident-lab.yml",
+        ".github/workflows/incident-ops.yml"
+      ],
+      "evidence": [
+        "incident-lab/scripts/test_analyze_incident.py",
+        "incident-lab/scripts/test_incident_ops.py",
+        "incident-lab/scripts/test_incident_summary.py",
+        "incident-lab/scripts/test_reconcile_payments.py"
+      ]
+    },
+    {
+      "id": "production-incident-simulator",
+      "directory": "production-incident-simulator",
+      "kind": "python",
+      "environment": "isolated child project; Python standard library",
+      "dependencies": [],
+      "validation": "automated",
+      "test_commands": [
+        "python -m unittest discover -s production-incident-simulator/tests -v"
+      ],
+      "workflows": [
+        ".github/workflows/production-incident-simulator.yml"
+      ],
+      "evidence": [
+        "production-incident-simulator/tests/test_incident_simulator.py"
+      ]
+    },
+    {
+      "id": "support-engineering",
+      "directory": "support-engineering-lab",
+      "kind": "python",
+      "environment": "isolated child project; Python standard library",
+      "dependencies": [],
+      "validation": "automated",
+      "test_commands": [
+        "python -m unittest discover -s support-engineering-lab/tests -v"
+      ],
+      "workflows": [
+        ".github/workflows/support-engineering-lab.yml"
+      ],
+      "evidence": [
+        "support-engineering-lab/tests/test_log_triage.py"
+      ]
+    },
+    {
+      "id": "games-support-casebook",
+      "directory": "games-support-casebook",
+      "kind": "documentation",
+      "environment": "editorial casebook; no runtime dependencies",
+      "dependencies": [],
+      "validation": "manual",
+      "test_commands": [
+        "Manual review of case clarity, reproducible steps and privacy-safe examples"
+      ],
+      "workflows": [],
+      "evidence": [
+        "games-support-casebook/cases.md",
+        "games-support-casebook/priority-and-communication.md"
+      ]
+    },
+    {
+      "id": "support-operations-analytics",
+      "directory": "support-operations-analytics",
+      "kind": "postgresql-sql",
+      "environment": "independent PostgreSQL case study; schema and seed are local to this lab",
+      "dependencies": [],
+      "validation": "manual",
+      "test_commands": [
+        "psql -v ON_ERROR_STOP=1 -f support-operations-analytics/sql/schema.sql",
+        "psql -v ON_ERROR_STOP=1 -f support-operations-analytics/sql/seed.sql"
+      ],
+      "workflows": [],
+      "evidence": [
+        "support-operations-analytics/sql/06_data_quality.sql",
+        "support-operations-analytics/sql/01_weekly_volume_backlog.sql"
+      ]
+    }
+  ]
+}
