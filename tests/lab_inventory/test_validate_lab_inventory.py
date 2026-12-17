@@ -56,7 +56,7 @@ class LabInventoryTests(unittest.TestCase):
 
         self.assertTrue(any("duplicate lab id" in error for error in errors))
         self.assertTrue(any("duplicate lab directory" in error for error in errors))
-        self.assertTrue(any("missing evidence" in error for error in errors))
+        self.assertTrue(any("missing evidence file: sample-lab/missing_test.py" in error for error in errors))
 
     def test_automated_labs_need_workflow_and_manual_labs_cannot_claim_one(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
