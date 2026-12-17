@@ -23,6 +23,14 @@ def _safe_relative_path(value: Any, label: str) -> Path:
     return path
 
 
+def _resolve_inside_root(root: Path, relative_path: Path, label: str) -> Path:
+    """Resolve symlinks and reject references that escape the repository."""
+    target = (root / relative_path).resolve()
+    if not target.is_relative_to(root):
+        raise ValueError(f"{label} resolves outside the repository")
+    return target
+
+
 def validate_inventory(root: Path, inventory_path: Path) -> list[str]:
     """Return all inventory errors; this function never runs child lab commands."""
     root = root.resolve()
@@ -66,7 +74,8 @@ def validate_inventory(root: Path, inventory_path: Path) -> list[str]:
             if directory_text in seen_dirs:
                 errors.append(f"duplicate lab directory: {directory_text}")
             seen_dirs.add(directory_text)
-            if not (root / directory).is_dir():
+            directory_target = _resolve_inside_root(root, directory, f"{label}.directory")
+            if not directory_target.is_dir():
                 errors.append(f"{label}: missing child directory {directory_text}")
         except ValueError as exc:
             errors.append(str(exc))
@@ -94,7 +103,7 @@ def validate_inventory(root: Path, inventory_path: Path) -> list[str]:
             for value in values:
                 try:
                     rel_path = _safe_relative_path(value, f"{label}.{field}")
-                    target = root / rel_path
+                    target = _resolve_inside_root(root, rel_path, f"{label}.{field}")
                     if field == "workflows":
                         if rel_path.parts[:2] != (".github", "workflows") or rel_path.suffix not in {".yml", ".yaml"}:
                             errors.append(f"{label}: workflow must be under .github/workflows: {value}")

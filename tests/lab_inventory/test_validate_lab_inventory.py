@@ -58,6 +58,36 @@ class LabInventoryTests(unittest.TestCase):
         self.assertTrue(any("duplicate lab directory" in error for error in errors))
         self.assertTrue(any("missing evidence file: sample-lab/missing_test.py" in error for error in errors))
 
+    def test_symlink_cannot_escape_repository_for_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary, tempfile.TemporaryDirectory() as outside:
+            root = Path(temporary)
+            (root / "sample-lab").mkdir()
+            outside_evidence = Path(outside) / "external-test.py"
+            outside_evidence.write_text("# external evidence\n", encoding="utf-8")
+            (root / "evidence-link.py").symlink_to(outside_evidence)
+
+            payload = {
+                "schema_version": 1,
+                "labs": [
+                    {
+                        "id": "sample",
+                        "directory": "sample-lab",
+                        "kind": "documentation",
+                        "environment": "manual review",
+                        "dependencies": [],
+                        "validation": "manual",
+                        "test_commands": ["manual review"],
+                        "workflows": [],
+                        "evidence": ["evidence-link.py"]
+                    }
+                ]
+            }
+            inventory = root / "lab-inventory.json"
+            inventory.write_text(json.dumps(payload), encoding="utf-8")
+            errors = validate_inventory(root, inventory)
+
+        self.assertTrue(any("resolves outside the repository" in error for error in errors))
+
     def test_automated_labs_need_workflow_and_manual_labs_cannot_claim_one(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
