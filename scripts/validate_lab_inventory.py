@@ -103,7 +103,8 @@ def validate_inventory(root: Path, inventory_path: Path) -> list[str]:
                         elif directory_text and directory_text not in target.read_text(encoding="utf-8"):
                             errors.append(f"{label}: workflow does not declare its child path: {value}")
                     elif not target.is_file():
-                        errors.append(f"{label}: missing {field[:-1]} {value}")
+                        noun = {"dependencies": "dependency", "evidence": "evidence"}[field]
+                        errors.append(f"{label}: missing {noun} file: {value}")
                 except (ValueError, OSError) as exc:
                     errors.append(str(exc))
 
