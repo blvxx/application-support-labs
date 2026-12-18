@@ -129,5 +129,80 @@ class LabInventoryTests(unittest.TestCase):
         self.assertTrue(any("manual-only lab" in error for error in errors))
 
 
+    def test_dependency_and_evidence_paths_cannot_reference_another_lab(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "lab-one").mkdir()
+            (root / "lab-two").mkdir()
+            foreign_file = root / "lab-two" / "shared.txt"
+            foreign_file.write_text("not local to lab-one", encoding="utf-8")
+            payload = {
+                "schema_version": 1,
+                "labs": [
+                    {
+                        "id": "lab-one",
+                        "directory": "lab-one",
+                        "kind": "documentation",
+                        "environment": "manual review",
+                        "dependencies": ["lab-two/shared.txt"],
+                        "validation": "manual",
+                        "test_commands": ["manual review"],
+                        "workflows": [],
+                        "evidence": ["lab-two/shared.txt"],
+                    }
+                ],
+            }
+            inventory = root / "lab-inventory.json"
+            inventory.write_text(json.dumps(payload), encoding="utf-8")
+            errors = validate_inventory(root, inventory)
+
+        self.assertTrue(any("dependencies must stay inside child directory lab-one" in error for error in errors))
+        self.assertTrue(any("evidence must stay inside child directory lab-one" in error for error in errors))
+
+    def test_symlink_cannot_cross_from_one_lab_into_another(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            first = root / "lab-one"
+            second = root / "lab-two"
+            first.mkdir()
+            second.mkdir()
+            foreign_file = second / "evidence.txt"
+            foreign_file.write_text("synthetic evidence", encoding="utf-8")
+            (first / "evidence-link.txt").symlink_to(foreign_file)
+            payload = {
+                "schema_version": 1,
+                "labs": [
+                    {
+                        "id": "lab-one",
+                        "directory": "lab-one",
+                        "kind": "documentation",
+                        "environment": "manual review",
+                        "dependencies": [],
+                        "validation": "manual",
+                        "test_commands": ["manual review"],
+                        "workflows": [],
+                        "evidence": ["lab-one/evidence-link.txt"],
+                    }
+                ],
+            }
+            inventory = root / "lab-inventory.json"
+            inventory.write_text(json.dumps(payload), encoding="utf-8")
+            errors = validate_inventory(root, inventory)
+
+        self.assertTrue(any("evidence resolves outside child directory lab-one" in error for error in errors))
+
+    def test_human_readable_inventory_matches_machine_manifest(self) -> None:
+        document_path = ROOT / "docs" / "LAB-INVENTORY.md"
+        self.assertTrue(document_path.is_file())
+        document = document_path.read_text(encoding="utf-8")
+        manifest = json.loads((ROOT / "lab-inventory.json").read_text(encoding="utf-8"))
+
+        for lab in manifest["labs"]:
+            self.assertIn(lab["id"], document)
+            self.assertIn(lab["directory"], document)
+            for workflow in lab["workflows"]:
+                self.assertIn(workflow, document)
+
+
 if __name__ == "__main__":
     unittest.main()
