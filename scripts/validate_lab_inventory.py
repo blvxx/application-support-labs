@@ -111,6 +111,17 @@ def validate_inventory(root: Path, inventory_path: Path) -> list[str]:
                 try:
                     rel_path = _safe_relative_path(value, f"{label}.{field}")
                     target = _resolve_inside_root(root, rel_path, f"{label}.{field}")
+                    if field in {"dependencies", "evidence"} and directory_text:
+                        if not rel_path.is_relative_to(directory):
+                            errors.append(
+                                f"{label}.{field} must stay inside child directory "
+                                f"{directory_text}: {value}"
+                            )
+                        if not target.is_relative_to(directory_target):
+                            errors.append(
+                                f"{label}.{field} resolves outside child directory "
+                                f"{directory_text}: {value}"
+                            )
                     if field == "workflows":
                         if rel_path.parts[:2] != (".github", "workflows") or rel_path.suffix not in {".yml", ".yaml"}:
                             errors.append(f"{label}: workflow must be under .github/workflows: {value}")
