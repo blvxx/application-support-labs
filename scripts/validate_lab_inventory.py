@@ -80,6 +80,8 @@ def validate_inventory(root: Path, inventory_path: Path) -> list[str]:
                 errors.append(f"duplicate lab directory: {directory_text}")
             seen_dirs.add(directory_text)
             directory_target = _resolve_inside_root(root, directory, f"{label}.directory")
+            if (root / directory).is_symlink():
+                errors.append(f"{label}.directory must not be a symlink")
             if not directory_target.is_dir():
                 errors.append(f"{label}: missing child directory {directory_text}")
         except ValueError as exc:
