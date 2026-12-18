@@ -12,7 +12,7 @@ A collection of nine local support/operations labs: L2 diagnostics, data analyti
 - Mix of executable tools, SQL, synthetic logs, runbooks and communication templates.
 - Runnable labs and documentation/manual-review casebooks are explicitly distinguished.
 - The L2 lab combines correlation IDs, log evidence, PostgreSQL diagnostics and incident reporting.
-- A machine-readable lab catalogue, path validator, focused tests and root integrity workflow now protect inventory consistency.
+- A machine-readable lab catalogue, path validator, focused tests and root integrity workflow now protect inventory consistency. The validator rejects boolean/float schema versions and malformed enum field types, and reports symlink-resolution failures instead of aborting.
 - The human-readable inventory now records the latest verified successful run, tested SHA and code-path equivalence check for each automated lab.
 - Seven labs have their own CI workflows; two manual-review labs do not claim automated CI.
 - Privacy and synthetic-data boundaries are documented in the root README and agent instructions.
