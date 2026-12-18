@@ -18,6 +18,23 @@ The repository contains nine local labs: seven with independently scoped CI work
 
 Each workflow is path-scoped to its lab and runs only that lab's relevant checks. Some workflows also create synthetic reports or run optional service integration checks; inspect the linked workflow for the exact gate.
 
+## Last successful child CI evidence
+
+The following are the most recent successful child runs verified during this review. Their SHAs identify the revision actually tested. A comparison against current `main` found no later changes inside the corresponding child directory or its owning workflow; this is code-path equivalence, not a claim that every workflow ran on the latest root commit.
+
+| Lab / workflow | Successful run | Tested SHA |
+|---|---|---|
+| Application Support L2 | [5 Dec 2026](https://github.com/blvxx/application-support-labs/actions/runs/47507971226) | `699c10ff` |
+| Data Analytics | [15 Dec 2026](https://github.com/blvxx/application-support-labs/actions/runs/49512834041) | `b07d4073` |
+| Fintech Support & QA | [24 Nov 2026](https://github.com/blvxx/application-support-labs/actions/runs/45372156347) | `f183cc2d` |
+| Help Desk Windows Diagnostics | [3 Dec 2026](https://github.com/blvxx/application-support-labs/actions/runs/47179421798) | `436fd446` |
+| Incident Lab Log Analyzer | [24 Nov 2026](https://github.com/blvxx/application-support-labs/actions/runs/45372813738) | `22b75561` |
+| Incident Operations Lab | [28 Nov 2026](https://github.com/blvxx/application-support-labs/actions/runs/46150423733) | `07fd7aee` |
+| Production Incident Simulator | [24 Nov 2026](https://github.com/blvxx/application-support-labs/actions/runs/45414896197) | `ad54796a` |
+| Support Engineering Lab | [24 Nov 2026](https://github.com/blvxx/application-support-labs/actions/runs/45372156289) | `f183cc2d` |
+
+The root inventory workflow validates catalogue integrity only. It does not execute these child tests. Games Support Casebook and Support Operations Analytics remain manual-review labs and have no automated workflow claimed.
+
 ## Labs that require manual review
 
 | Lab | Directory | Environment | Manual validation |
