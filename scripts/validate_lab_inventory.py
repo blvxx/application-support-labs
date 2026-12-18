@@ -18,7 +18,12 @@ def _safe_relative_path(value: Any, label: str) -> Path:
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"{label} must be a non-empty relative path")
     path = Path(value)
-    if path.is_absolute() or ".." in path.parts or path.as_posix() != value:
+    if (
+        path.is_absolute()
+        or not path.parts
+        or ".." in path.parts
+        or path.as_posix() != value
+    ):
         raise ValueError(f"{label} is not a normalized repository-relative path: {value!r}")
     return path
 
