@@ -16,6 +16,79 @@ class LabInventoryTests(unittest.TestCase):
         errors = validate_inventory(ROOT, ROOT / "lab-inventory.json")
         self.assertEqual(errors, [])
 
+    def test_schema_version_must_be_an_integer_not_bool_or_float(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            inventory = root / "lab-inventory.json"
+            for schema_version in (True, 1.0):
+                with self.subTest(schema_version=schema_version):
+                    inventory.write_text(
+                        json.dumps({"schema_version": schema_version, "labs": []}),
+                        encoding="utf-8",
+                    )
+                    errors = validate_inventory(root, inventory)
+                    self.assertEqual(
+                        errors,
+                        ["inventory must be an object with schema_version = 1"],
+                    )
+
+    def test_unhashable_kind_and_validation_values_are_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "sample-lab").mkdir()
+            payload = {
+                "schema_version": 1,
+                "labs": [
+                    {
+                        "id": "sample",
+                        "directory": "sample-lab",
+                        "kind": ["python"],
+                        "environment": "isolated",
+                        "dependencies": [],
+                        "validation": {"mode": "manual"},
+                        "test_commands": ["manual review"],
+                        "workflows": [],
+                        "evidence": [],
+                    }
+                ],
+            }
+            inventory = root / "lab-inventory.json"
+            inventory.write_text(json.dumps(payload), encoding="utf-8")
+
+            errors = validate_inventory(root, inventory)
+
+        self.assertTrue(any("kind is not a supported lab kind" in error for error in errors))
+        self.assertTrue(any("validation must be automated or manual" in error for error in errors))
+
+    def test_symlink_loop_is_reported_instead_of_crashing(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            loop = root / "sample-lab"
+            loop.symlink_to(loop, target_is_directory=True)
+            payload = {
+                "schema_version": 1,
+                "labs": [
+                    {
+                        "id": "sample",
+                        "directory": "sample-lab",
+                        "kind": "documentation",
+                        "environment": "manual review",
+                        "dependencies": [],
+                        "validation": "manual",
+                        "test_commands": ["manual review"],
+                        "workflows": [],
+                        "evidence": [],
+                    }
+                ],
+            }
+            inventory = root / "lab-inventory.json"
+            inventory.write_text(json.dumps(payload), encoding="utf-8")
+
+            errors = validate_inventory(root, inventory)
+
+        self.assertTrue(errors)
+        self.assertTrue(any("sample-lab" in error for error in errors))
+
     def test_duplicate_ids_missing_evidence_and_unmapped_workflow_are_reported(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
