@@ -13,12 +13,13 @@ A collection of nine local support/operations labs: L2 diagnostics, data analyti
 - Runnable labs and documentation/manual-review casebooks are explicitly distinguished.
 - The L2 lab combines correlation IDs, log evidence, PostgreSQL diagnostics and incident reporting.
 - A machine-readable lab catalogue, path validator, focused tests and root integrity workflow now protect inventory consistency.
+- The human-readable inventory now records the latest verified successful run, tested SHA and code-path equivalence check for each automated lab.
 - Seven labs have their own CI workflows; two manual-review labs do not claim automated CI.
 - Privacy and synthetic-data boundaries are documented in the root README and agent instructions.
 
 ## Gaps and risks
 
-1. **Workflow evidence can age.** The root inventory verifies that workflow files and evidence paths exist and are mapped, but it does not prove that every child workflow passed on the current main commit. Per-lab CI status should be reviewed separately.
+1. **Workflow evidence can age.** The human-readable catalogue records a reviewed successful run and tested SHA for each automated lab, and a source comparison found no later changes in the corresponding lab directory or owning workflow. This evidence is manually maintained, not yet generated from live Actions metadata; it does not mean every workflow ran on the latest root commit.
 2. **No aggregate root test command is intentional.** The labs use different Python versions, PostgreSQL/Docker, PowerShell and manual SQL/documentation review. A root command that merges all dependencies would weaken isolation rather than improve it.
 3. **Runbook consistency is uneven.** Continue standardizing symptoms, scope, safe commands, expected output, escalation, rollback and evidence.
 4. **Sample p95/5xx/SLA figures must remain clearly illustrative, not production SLO claims.**
