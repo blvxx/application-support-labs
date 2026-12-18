@@ -39,7 +39,10 @@ def _resolve_inside_root(root: Path, relative_path: Path, label: str) -> Path:
 def validate_inventory(root: Path, inventory_path: Path) -> list[str]:
     """Return all inventory errors; this function never runs child lab commands."""
     root = root.resolve()
-    inventory_path = inventory_path.resolve()
+    try:
+        inventory_path = inventory_path.resolve()
+    except (OSError, RuntimeError) as exc:
+        return [f"cannot resolve inventory path: {exc}"]
     if not inventory_path.is_relative_to(root):
         return ["inventory path must be inside the repository"]
     try:
@@ -47,7 +50,11 @@ def validate_inventory(root: Path, inventory_path: Path) -> list[str]:
     except (OSError, json.JSONDecodeError) as exc:
         return [f"cannot read inventory: {exc}"]
 
-    if not isinstance(payload, dict) or payload.get("schema_version") != 1:
+    if (
+        not isinstance(payload, dict)
+        or type(payload.get("schema_version")) is not int
+        or payload["schema_version"] != 1
+    ):
         return ["inventory must be an object with schema_version = 1"]
     labs = payload.get("labs")
     if not isinstance(labs, list) or not labs:
@@ -84,16 +91,17 @@ def validate_inventory(root: Path, inventory_path: Path) -> list[str]:
                 errors.append(f"{label}.directory must not be a symlink")
             if not directory_target.is_dir():
                 errors.append(f"{label}: missing child directory {directory_text}")
-        except ValueError as exc:
+        except (ValueError, OSError, RuntimeError) as exc:
             errors.append(str(exc))
             directory_text = ""
 
-        if lab.get("kind") not in KINDS:
+        kind = lab.get("kind")
+        if not isinstance(kind, str) or kind not in KINDS:
             errors.append(f"{label}.kind is not a supported lab kind")
         if not isinstance(lab.get("environment"), str) or not lab["environment"].strip():
             errors.append(f"{label}.environment must explain the lab boundary")
         mode = lab.get("validation")
-        if mode not in VALIDATION_MODES:
+        if not isinstance(mode, str) or mode not in VALIDATION_MODES:
             errors.append(f"{label}.validation must be automated or manual")
 
         commands = lab.get("test_commands")
@@ -132,7 +140,7 @@ def validate_inventory(root: Path, inventory_path: Path) -> list[str]:
                     elif not target.is_file():
                         noun = {"dependencies": "dependency", "evidence": "evidence"}[field]
                         errors.append(f"{label}: missing {noun} file: {value}")
-                except (ValueError, OSError) as exc:
+                except (ValueError, OSError, RuntimeError) as exc:
                     errors.append(str(exc))
 
         workflow_count = len(lab.get("workflows", [])) if isinstance(lab.get("workflows"), list) else 0
