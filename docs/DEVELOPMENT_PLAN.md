@@ -10,6 +10,7 @@
 - [x] Publish a human-readable inventory and test it against the machine-readable manifest.
 - [ ] Verify all root README project counts, local paths and cross-repository links; keep this review separate from child execution tests.
 - [x] Enforce child-local dependency/evidence paths, including symlink resolution, so one lab cannot cite files from another lab.
+- [x] Reject malformed inventory schema scalar types and report symlink-resolution loops without crashing the validator; add regression tests.
 
 ## P1 — strengthen flagship support evidence
 
