@@ -33,7 +33,17 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt pytest
+      - name: Prepare machine-readable test report
+        run: mkdir -p test-results
       - name: Run unit tests
-        run: python -m pytest -q
+        run: python -m pytest -q --junitxml=test-results/support-data-analytics-junit.xml
+      - name: Upload support analytics test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: support-data-analytics-junit-py${{ matrix.python-version }}
+          path: data-analytics/test-results/support-data-analytics-junit.xml
+          if-no-files-found: warn
+          retention-days: 14
       - name: Run analytics pipeline
         run: python src/analysis.py --input data/orders.csv --output /tmp/analytics-reports
