@@ -1,0 +1,39 @@
+name: Bug report
+description: Report a reproducible defect in a support or diagnostic lab.
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: lab
+    attributes:
+      label: Affected lab
+      options:
+        - Application Support L2
+        - Help Desk Operations
+        - Linux Support Engineering
+        - Incident Investigation
+        - FinTech Support / QA
+        - Support Operations Analytics
+        - Data Analytics
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Observed and expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Safe reproduction steps
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs or command output
+      description: Use synthetic data and redact secrets or personal data.
+    validations:
+      required: false

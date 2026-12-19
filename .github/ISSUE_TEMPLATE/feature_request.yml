@@ -1,0 +1,38 @@
+name: Feature request
+description: Propose a support workflow, diagnostic or runbook improvement.
+title: "[FEATURE] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: lab
+    attributes:
+      label: Affected lab
+      options:
+        - Application Support L2
+        - Help Desk Operations
+        - Linux Support Engineering
+        - Incident Investigation
+        - FinTech Support / QA
+        - Support Operations Analytics
+        - Data Analytics
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Operational problem
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome and acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Side effects and safety boundaries
+    validations:
+      required: true
