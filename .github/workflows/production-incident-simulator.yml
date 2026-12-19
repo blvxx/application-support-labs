@@ -21,9 +21,21 @@ jobs:
           python-version: "3.12"
       - name: Compile simulator and tests
         run: python -m compileall -q production-incident-simulator
+      - name: Install pytest for JUnit reporting
+        run: python -m pip install pytest
+      - name: Prepare machine-readable test report
+        run: mkdir -p production-incident-simulator/test-results
       - name: Run unit tests
         working-directory: production-incident-simulator
-        run: python -m unittest discover -s tests -v
+        run: python -m pytest tests -q --junitxml=test-results/production-incident-simulator-junit.xml
+      - name: Upload simulator test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-incident-simulator-junit
+          path: production-incident-simulator/test-results/production-incident-simulator-junit.xml
+          if-no-files-found: warn
+          retention-days: 14
       - name: Generate sample incident report
         run: |
           python production-incident-simulator/src/incident_simulator.py \
