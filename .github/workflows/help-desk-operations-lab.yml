@@ -22,36 +22,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Validate interactive simulator JavaScript
+      - name: Run Windows diagnostics checks and generate JUnit
         shell: pwsh
-        run: |
-          $html = Get-Content "help-desk-operations-lab/ticket-simulator/index.html" -Raw
-          $match = [regex]::Match($html, '(?s)<script>(.*?)</script>')
-          if (-not $match.Success) { throw "Simulator script was not found." }
-          $scriptPath = Join-Path $env:RUNNER_TEMP "ticket-simulator.js"
-          Set-Content -LiteralPath $scriptPath -Value $match.Groups[1].Value -Encoding utf8
-          node --check $scriptPath
-      - name: Parse PowerShell script
-        shell: pwsh
-        run: |
-          $path = "help-desk-operations-lab/scripts/collect_windows_diagnostics.ps1"
-          $tokens = $null
-          $errors = $null
-          [System.Management.Automation.Language.Parser]::ParseFile(
-            (Resolve-Path $path), [ref]$tokens, [ref]$errors
-          ) | Out-Null
-          if ($errors.Count -gt 0) {
-            $errors | ForEach-Object { Write-Error $_.ToString() }
-            exit 1
-          }
-      - name: Run read-only diagnostic smoke test
-        shell: pwsh
-        run: |
-          $output = Join-Path $env:RUNNER_TEMP "hookstorm-helpdesk-diagnostics"
-          ./help-desk-operations-lab/scripts/collect_windows_diagnostics.ps1 -OutputDirectory $output
-          $report = Get-ChildItem -LiteralPath $output -Filter "windows-diagnostics-*.txt"
-          if (-not $report) { throw "Diagnostics report was not created." }
-          $content = Get-Content -LiteralPath $report.FullName -Raw
-          if ($content -notmatch "read-only local diagnostics") {
-            throw "Expected read-only diagnostics marker was not found."
-          }
+        run: ./help-desk-operations-lab/tests/run-ci-tests.ps1
+      - name: Upload Windows diagnostics JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: help-desk-windows-junit
+          path: help-desk-operations-lab/test-results/help-desk-windows-junit.xml
+          if-no-files-found: warn
+          retention-days: 14
