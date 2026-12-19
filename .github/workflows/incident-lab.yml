@@ -19,6 +19,18 @@ jobs:
           python-version: '3.12'
       - name: Run analyzer
         run: python incident-lab/scripts/analyze_incident.py
+      - name: Install pytest for JUnit reporting
+        run: python -m pip install pytest
+      - name: Prepare machine-readable test report
+        run: mkdir -p test-results
       - name: Run pattern tests
         working-directory: incident-lab/scripts
-        run: python -m unittest test_patterns -v
+        run: python -m pytest test_patterns.py -q --junitxml=../../test-results/incident-log-analyzer-junit.xml
+      - name: Upload incident analyzer test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: incident-log-analyzer-junit
+          path: test-results/incident-log-analyzer-junit.xml
+          if-no-files-found: warn
+          retention-days: 14
