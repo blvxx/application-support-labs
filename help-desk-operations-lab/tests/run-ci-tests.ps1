@@ -262,3 +262,4 @@ Write-Host "JUnit report written to $reportPath ($($results.Count) checks, $fail
 if ($failed -gt 0) {
     exit 1
 }
+exit 0
