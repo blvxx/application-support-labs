@@ -264,17 +264,23 @@ def inspect_database_read_only(database_url: str, timeout: float = 3.0) -> dict:
 
 def classify_priority(report: dict) -> dict:
     priority = "P4"
+    priority_order = {"P1": 1, "P2": 2, "P3": 3, "P4": 4}
     reasons: list[str] = []
     recommendations: list[str] = []
+
+    def raise_priority(candidate: str) -> None:
+        nonlocal priority
+        if priority_order[candidate] < priority_order[priority]:
+            priority = candidate
 
     api = report.get("api", {})
     for endpoint, check in api.get("checks", {}).items():
         if endpoint in {"/health", "/health/ready"} and check.get("status") != "healthy":
-            priority = "P1"
+            raise_priority("P1")
             reasons.append(f"API health check failed: {endpoint}")
             recommendations.append("Check process/container status, recent deployment and service logs.")
         if endpoint == "/ops/reconciliation" and check.get("status") in {"unhealthy", "unavailable"}:
-            priority = max(priority, "P2")
+            raise_priority("P2")
             reasons.append("Payment reconciliation endpoint is unavailable.")
             recommendations.append("Verify database readiness and inspect API errors before retrying.")
 
@@ -285,7 +291,7 @@ def classify_priority(report: dict) -> dict:
             reasons.append(f"Financial integrity candidate detected: {code}")
         elif code == "stale_pending_payment":
             if priority not in {"P1"}:
-                priority = "P2"
+                raise_priority("P2")
             reasons.append("A payment remains pending beyond the triage threshold.")
         if code == "possible_duplicate_paid_payments":
             recommendations.append("Compare provider transaction IDs and settlement evidence before any refund or reversal.")
@@ -309,8 +315,7 @@ def classify_priority(report: dict) -> dict:
         recommendations.append("Review warning events and confirm whether retries or upstream degradation are expected.")
 
     if report.get("database", {}).get("status") == "unavailable":
-        if priority not in {"P1"}:
-            priority = "P2"
+        raise_priority("P2")
         reasons.append("Configured database diagnostics could not complete.")
         recommendations.append("Verify database reachability and credentials without sharing connection strings.")
 
