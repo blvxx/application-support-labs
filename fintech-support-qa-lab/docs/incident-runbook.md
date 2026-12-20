@@ -82,6 +82,28 @@ Confirm the environment, payment ID, and customer reference. A payment created i
 - Retry only after confirming whether the original operation committed; use the webhook event ID to avoid duplicate processing.
 - Record root cause, mitigation, verification, and follow-up actions.
 
+## 6. Payment and ledger records do not reconcile
+
+**Symptoms**
+- A payment is marked `paid` but has no journal.
+- A non-paid payment has ledger lines.
+- Debit and credit totals differ.
+- Ledger lines use an unexpected amount or currency.
+
+**Checks**
+1. Run `GET /ops/reconciliation` and record the finding codes and payment IDs.
+2. Run the read-only queries in [sql-investigation.md](./sql-investigation.md) to inspect payment and ledger rows.
+3. Confirm whether the payment was updated through the API or a signed webhook; compare the webhook event ID where present.
+4. Preserve the journal ID, source event ID, timestamps and relevant sanitized application logs.
+
+**Response**
+- Do not manually mark a payment as paid or insert ledger rows to silence a finding.
+- Do not delete one side of an unbalanced journal.
+- Escalate with evidence and request a separately reviewed correction or replay procedure.
+- After an approved correction, rerun reconciliation and verify the payment and both journal lines.
+
+The reconciliation endpoint is intentionally read-only. It is unauthenticated in this local demo and must be protected or removed before any non-demo deployment.
+
 ## Operational note
 
 `/health` is a process-level check. `/health/ready` executes `SELECT 1` against the configured database and is the readiness signal for database-dependent operations.
