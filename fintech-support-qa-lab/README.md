@@ -10,6 +10,7 @@ A practical sandbox for demonstrating API testing, SQL investigation, incident t
 - SQLAlchemy persistence; SQLite for local tests and PostgreSQL in Docker.
 - Balanced two-line demo settlement ledger, posted atomically with the paid transition.
 - Read-only payment/ledger reconciliation endpoint with machine-readable discrepancy findings.
+- Isolated financial incident simulator for duplicate-payment candidates, stale pending payments and ledger corruption.
 - Automated API tests with pytest and FastAPI TestClient.
 - HMAC-SHA256 webhook signature validation.
 - Idempotent webhook processing with event-ID uniqueness and canonical payload-hash conflict detection; harmless JSON whitespace/key-order differences do not create false conflicts.
@@ -42,6 +43,22 @@ pytest -q
 
 [Fintech Support QA Lab — successful GitHub Actions run](https://github.com/blvxx/application-support-labs/actions/runs/50658029677)  
 Verified revision: `c6abaf8` · **24 tests passed** against the PostgreSQL CI service. The Docker Compose build, readiness check, payment creation and persisted-payment readback smoke test also passed. Pytest reports one non-blocking upstream Starlette/AnyIO deprecation warning.
+
+## Simulate a financial incident
+
+Run the incident simulator from this directory:
+
+```bash
+python scripts/simulate_financial_incident.py
+```
+
+Save the JSON evidence report:
+
+```bash
+python scripts/simulate_financial_incident.py --output reports/financial-incident-report.json
+```
+
+The simulator always overrides `DATABASE_URL` and uses a temporary SQLite database that is removed at exit. It never uses the application's configured database, sends real webhooks or performs recovery actions. Scenarios, finding codes and safe investigation steps are documented in [docs/financial-incident-simulation.md](docs/financial-incident-simulation.md).
 
 ## Analyze the synthetic logs
 
@@ -79,7 +96,7 @@ Import `postman/fintech-support-qa-lab.postman_collection.json` into Postman. Se
 | POST | `/webhooks/payment-status` | Receive signed, idempotent payment events |
 | GET | `/ops/reconciliation` | Read-only payment/ledger consistency report |
 
-Webhook details are documented in [docs/webhooks.md](docs/webhooks.md). Ledger semantics and reconciliation are covered in [docs/payment-lifecycle.md](docs/payment-lifecycle.md). Read-only SQL support queries are in [docs/sql-investigation.md](docs/sql-investigation.md), and incident diagnosis/recovery steps are in [docs/incident-runbook.md](docs/incident-runbook.md).
+Webhook details are documented in [docs/webhooks.md](docs/webhooks.md). Ledger semantics and reconciliation are covered in [docs/payment-lifecycle.md](docs/payment-lifecycle.md). The [financial incident simulation](docs/financial-incident-simulation.md) describes the isolated scenarios and safe handling. Read-only SQL support queries are in [docs/sql-investigation.md](docs/sql-investigation.md), and incident diagnosis/recovery steps are in [docs/incident-runbook.md](docs/incident-runbook.md).
 
 ## Project structure
 
@@ -99,6 +116,8 @@ scripts/       Log analysis CLI
 - [x] Strict input validation for money amounts and normalized identifiers
 - [x] Atomic double-entry demo settlement journal for successful payments
 - [x] Read-only payment/ledger reconciliation and discrepancy detection
+- [x] Duplicate-paid and stale-pending incident candidate detection
+- [x] Isolated financial incident simulator with JSON report and safe recovery recommendations
 - [x] SQL investigation playbook
 - [x] Synthetic incident logs and analysis CLI
 - [x] PostgreSQL API and signed-webhook integration test in CI
