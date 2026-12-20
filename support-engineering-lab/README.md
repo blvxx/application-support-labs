@@ -46,6 +46,8 @@ python support-engineering-lab/scripts/log_triage.py \
 python -m unittest discover -s support-engineering-lab/tests -v
 ```
 
+The regression suite exercises all ten registered detection rules, severity ordering/filtering, source-line evidence, JSON output, missing-file handling and partial success when one input file is unavailable.
+
 ### Example finding
 
 ```text
