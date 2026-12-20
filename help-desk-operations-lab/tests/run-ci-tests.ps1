@@ -134,12 +134,13 @@ try {
                 IPAddress = "203.0.113.10"
             }
         }
+        $script:mockTcpTestSucceeded = $true
         function Test-NetConnection {
             [CmdletBinding()]
             param([string]$ComputerName, [int]$Port)
             return [pscustomobject]@{
-                RemoteAddress = "203.0.113.10"
-                TcpTestSucceeded = $true
+                RemoteAddress = if ($script:mockTcpTestSucceeded) { "203.0.113.10" } else { $null }
+                TcpTestSucceeded = $script:mockTcpTestSucceeded
             }
         }
 
@@ -169,14 +170,7 @@ try {
                 param([string]$Name)
                 throw "Synthetic DNS lookup failure"
             }
-            function Test-NetConnection {
-                [CmdletBinding()]
-                param([string]$ComputerName, [int]$Port, [ActionPreference]$WarningAction)
-                return [pscustomobject]@{
-                    RemoteAddress = $null
-                    TcpTestSucceeded = $false
-                }
-            }
+            $script:mockTcpTestSucceeded = $false
 
             $failureOutput = Join-Path $env:RUNNER_TEMP "helpdesk-targeted-failures"
             & $scriptPath -TargetHost "missing.example.test" -TargetPort 8443 -OutputDirectory $failureOutput
