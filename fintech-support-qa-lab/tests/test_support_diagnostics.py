@@ -220,7 +220,7 @@ def test_handover_contains_evidence_without_secrets():
 
     assert "Priority: **P1" in markdown
     assert "possible_duplicate_paid_payments" in markdown
-    assert "payment_ids=\[7, 8\]" not in markdown
+    assert "payment_ids=[7, 8]" in markdown
     assert "customer references" in markdown
 
 
