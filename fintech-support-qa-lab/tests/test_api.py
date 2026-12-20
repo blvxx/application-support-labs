@@ -304,6 +304,47 @@ def test_webhook_updates_payment_with_valid_signature():
     assert client.get("/ops/reconciliation").json()["status"] == "ok"
 
 
+def test_webhook_rejects_malformed_json_even_with_valid_signature():
+    payment_id = create_payment("ORDER-WH-MALFORMED")
+    body = b'{"event_id":'
+    signature = hmac.new(WEBHOOK_SECRET.encode(), body, hashlib.sha256).hexdigest()
+
+    response = client.post(
+        "/webhooks/payment-status",
+        content=body,
+        headers={
+            "Content-Type": "application/json",
+            "X-Signature": f"sha256={signature}",
+        },
+    )
+
+    assert response.status_code == 422
+    assert client.get(f"/payments/{payment_id}").json()["status"] == "pending"
+    with TestingSessionLocal() as db:
+        assert db.query(LedgerEntry).filter_by(payment_id=payment_id).count() == 0
+
+
+def test_webhook_retry_burst_creates_only_one_ledger_journal():
+    payment_id = create_payment("ORDER-WH-RETRY-BURST")
+    payload = {
+        "event_id": "evt-retry-burst-001",
+        "payment_id": payment_id,
+        "status": "paid",
+    }
+    body, headers = signed_headers(payload)
+
+    responses = [
+        client.post("/webhooks/payment-status", content=body, headers=headers)
+        for _ in range(10)
+    ]
+
+    assert all(response.status_code == 200 for response in responses)
+    assert responses[0].json()["duplicate"] is False
+    assert all(response.json()["duplicate"] is True for response in responses[1:])
+    with TestingSessionLocal() as db:
+        assert db.query(LedgerEntry).filter_by(payment_id=payment_id).count() == 2
+
+
 def test_webhook_rejects_invalid_signature():
     payment_id = create_payment("ORDER-WH-2")
     payload = {"event_id": "evt-1002", "payment_id": payment_id, "status": "paid"}
