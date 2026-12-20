@@ -81,9 +81,10 @@ A local FastAPI payment/webhook sandbox built to demonstrate application support
 Evidence includes:
 - Health/readiness checks and PostgreSQL integration.
 - HMAC webhook verification and idempotent event processing.
-- SQL investigation playbook and Postman collection.
-- Synthetic logs and a Python log-analysis CLI.
-- Docker Compose and GitHub Actions checks.
+- Atomic double-entry demo ledger and read-only payment reconciliation.
+- Isolated synthetic incident simulator for duplicate-payment candidates, stale pending payments and ledger corruption, with a JSON evidence report and safe recovery recommendations.
+- SQL investigation playbook, Postman collection and synthetic log-analysis CLI.
+- Docker Compose, PostgreSQL-backed CI tests and downloadable CI evidence artifacts.
 
 ### 5. Support Operations Analytics
 
