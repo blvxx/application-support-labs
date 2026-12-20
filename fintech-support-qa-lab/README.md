@@ -12,6 +12,7 @@ A practical sandbox for demonstrating API testing, SQL investigation, incident t
 - Read-only payment/ledger reconciliation endpoint with machine-readable discrepancy findings.
 - Isolated financial incident simulator for duplicate-payment candidates, stale pending payments and ledger corruption.
 - Read-only support diagnostics CLI with API/PostgreSQL/log checks, priority classification and Markdown L2 handover.
+- Data-driven QA scenario generator for positive, negative, webhook-security, state-transition and idempotency cases.
 - Automated API tests with pytest and FastAPI TestClient.
 - HMAC-SHA256 webhook signature validation.
 - Idempotent webhook processing with event-ID uniqueness and canonical payload-hash conflict detection; harmless JSON whitespace/key-order differences do not create false conflicts.
@@ -85,6 +86,18 @@ The CLI sends GET requests only, performs PostgreSQL checks in a read-only trans
 
 The same diagnostic CLI runs in the Docker Compose CI job; CI uploads JSON and Markdown handover artifacts alongside the test reports.
 
+## Generate a QA scenario catalogue
+
+Generate reusable positive and negative payment/webhook test templates:
+
+```bash
+python scripts/generate_qa_scenarios.py
+python scripts/generate_qa_scenarios.py --format json --output reports/qa-scenarios.json
+python scripts/generate_qa_scenarios.py --format markdown --output reports/qa-scenarios.md
+```
+
+The catalogue includes validation, signature, unknown-payment, malformed-payload, terminal-state, retry-burst and reconciliation cases. It does not call the API or contain a real webhook secret. Follow [docs/qa-scenario-generator.md](docs/qa-scenario-generator.md) to execute the templates safely.
+
 ## Analyze the synthetic logs
 
 From the project root:
@@ -127,8 +140,8 @@ Webhook details are documented in [docs/webhooks.md](docs/webhooks.md). Ledger s
 
 ```
 src/app/       FastAPI application, payment persistence and settlement ledger
-tests/         API, webhook, diagnostics, incident and log analyzer tests
-docs/          Support, diagnostics and integration documentation
+tests/         API, webhook, diagnostics, QA scenario, incident and log analyzer tests
+docs/          Support, diagnostics, QA scenario and integration documentation
 samples/       Synthetic application logs
 scripts/       Log analysis CLI
 ```
@@ -144,6 +157,7 @@ scripts/       Log analysis CLI
 - [x] Duplicate-paid and stale-pending incident candidate detection
 - [x] Isolated financial incident simulator with JSON report and safe recovery recommendations
 - [x] Read-only API/PostgreSQL/log diagnostics and L2 handover CLI
+- [x] Data-driven QA scenario catalogue generator (JSON/Markdown)
 - [x] Small repeated GET health/readiness smoke checks and negative webhook/retry-burst tests
 - [x] SQL investigation playbook
 - [x] Synthetic incident logs and analysis CLI
