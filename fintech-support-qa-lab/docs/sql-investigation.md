@@ -53,6 +53,51 @@ GROUP BY status
 ORDER BY payment_count DESC;
 ```
 
+## 6. Reconcile payment states with ledger postings
+
+Find paid payments without ledger entries, and non-paid payments that unexpectedly have entries:
+
+```sql
+SELECT p.id, p.customer_reference, p.status, p.amount_minor, p.currency,
+       COUNT(le.id) AS ledger_line_count
+FROM payments AS p
+LEFT JOIN ledger_entries AS le ON le.payment_id = p.id
+GROUP BY p.id, p.customer_reference, p.status, p.amount_minor, p.currency
+HAVING (p.status = 'paid' AND COUNT(le.id) = 0)
+    OR (p.status <> 'paid' AND COUNT(le.id) > 0)
+ORDER BY p.id;
+```
+
+Check journal balance and line count:
+
+```sql
+SELECT payment_id, journal_id,
+       COUNT(*) AS line_count,
+       SUM(CASE WHEN side = 'debit' THEN amount_minor ELSE 0 END) AS debit_minor,
+       SUM(CASE WHEN side = 'credit' THEN amount_minor ELSE 0 END) AS credit_minor
+FROM ledger_entries
+GROUP BY payment_id, journal_id
+HAVING COUNT(*) <> 2
+    OR SUM(CASE WHEN side = 'debit' THEN amount_minor ELSE 0 END)
+       <> SUM(CASE WHEN side = 'credit' THEN amount_minor ELSE 0 END)
+ORDER BY payment_id;
+```
+
+Verify that entries match the payment amount and currency:
+
+```sql
+SELECT p.id AS payment_id, p.amount_minor, p.currency,
+       le.journal_id, le.account_code, le.side,
+       le.amount_minor AS ledger_amount_minor, le.currency AS ledger_currency
+FROM payments AS p
+JOIN ledger_entries AS le ON le.payment_id = p.id
+WHERE le.amount_minor <> p.amount_minor
+   OR le.currency <> p.currency
+ORDER BY p.id, le.id;
+```
+
+The API equivalent is the read-only `GET /ops/reconciliation` endpoint. A clean report returns `status: "ok"`; findings return `status: "issues_found"` with machine-readable codes and payment IDs. Neither the endpoint nor these queries perform automatic repair.
+
 ## Suggested incident notes
 
 Record the customer reference, payment ID, event ID, timestamps with timezone, observed status, query used, relevant log correlation ID, and the next owner/action. Redact secrets and personal/payment-card data.
