@@ -188,6 +188,16 @@ def post_payment_ledger(
     )
 
 
+STALE_PENDING_MINUTES = 15
+
+
+def _as_utc(value: datetime) -> datetime:
+    """Normalize database timestamps (including SQLite's naive values) to UTC."""
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
 def build_reconciliation_report(db: Session) -> dict[str, object]:
     """Compare payment states with ledger journals without modifying data."""
     payments = db.query(Payment).order_by(Payment.id).all()
@@ -197,7 +207,32 @@ def build_reconciliation_report(db: Session) -> dict[str, object]:
         entries_by_payment.setdefault(entry.payment_id, []).append(entry)
 
     findings: list[dict[str, object]] = []
+    paid_by_reference: dict[tuple[str, int, str], list[int]] = {}
+    now = datetime.now(timezone.utc)
+
     for payment in payments:
+        if payment.status == PaymentStatus.paid.value:
+            key = (
+                payment.customer_reference,
+                payment.amount_minor,
+                payment.currency,
+            )
+            paid_by_reference.setdefault(key, []).append(payment.id)
+
+        if payment.status == PaymentStatus.pending.value:
+            age_minutes = int(
+                (now - _as_utc(payment.created_at)).total_seconds() // 60
+            )
+            if age_minutes >= STALE_PENDING_MINUTES:
+                findings.append(
+                    {
+                        "code": "stale_pending_payment",
+                        "payment_id": payment.id,
+                        "customer_reference": payment.customer_reference,
+                        "age_minutes": age_minutes,
+                        "threshold_minutes": STALE_PENDING_MINUTES,
+                    }
+                )
         payment_entries = entries_by_payment.get(payment.id, [])
         if payment.status == PaymentStatus.paid.value and not payment_entries:
             findings.append(
@@ -244,6 +279,20 @@ def build_reconciliation_report(db: Session) -> dict[str, object]:
         ):
             findings.append(
                 {"code": "ledger_payment_amount_mismatch", "payment_id": payment.id}
+            )
+
+    for (key, payment_ids) in sorted(paid_by_reference.items()):
+        if len(payment_ids) > 1:
+            customer_reference, amount_minor, currency = key
+            findings.append(
+                {
+                    "code": "possible_duplicate_paid_payments",
+                    "customer_reference": customer_reference,
+                    "amount_minor": amount_minor,
+                    "currency": currency,
+                    "payment_ids": sorted(payment_ids),
+                    "candidate_count": len(payment_ids),
+                }
             )
 
     return {
