@@ -67,6 +67,10 @@ The tool does not restart services, change pool sizes, delete data, requeue mess
 - No live Prometheus, Grafana, ELK or ticketing integration is connected.
 - The report is a first-response aid, not an automated root-cause determination.
 
+## Latest CI evidence — 20 December 2026
+
+[Production Incident Simulator CI passed](https://github.com/blvxx/application-support-labs/actions/runs/50655043571): 12 tests and 3 subtests passed. The workflow also compiled the source/tests and generated the sample JSON incident report from the committed synthetic fixtures.
+
 ## Evidence
 
 - [Incident triage runbook](docs/triage-runbook.md)
