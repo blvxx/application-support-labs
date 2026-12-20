@@ -1,12 +1,13 @@
 import hashlib
 import hmac
+import json
 import os
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Generator
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import DateTime, Integer, String, create_engine, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
@@ -53,8 +54,13 @@ Base.metadata.create_all(bind=engine)
 
 class PaymentCreate(BaseModel):
     customer_reference: str = Field(min_length=3, max_length=64)
-    amount_minor: int = Field(gt=0, le=100_000_000)
+    amount_minor: int = Field(strict=True, gt=0, le=100_000_000)
     currency: str = Field(default="RUB", pattern="^[A-Z]{3}$")
+
+    @field_validator("customer_reference", mode="before")
+    @classmethod
+    def normalize_customer_reference(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
 
 
 class PaymentStatusUpdate(BaseModel):
@@ -63,8 +69,13 @@ class PaymentStatusUpdate(BaseModel):
 
 class WebhookPaymentEvent(BaseModel):
     event_id: str = Field(min_length=3, max_length=128)
-    payment_id: int = Field(gt=0)
+    payment_id: int = Field(strict=True, gt=0)
     status: PaymentStatus
+
+    @field_validator("event_id", mode="before")
+    @classmethod
+    def normalize_event_id(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
 
 
 class PaymentOut(BaseModel):
@@ -95,13 +106,19 @@ def allowed_status_transition(current: str, target: str) -> bool:
         PaymentStatus.paid.value: set(),
         PaymentStatus.failed.value: set(),
     }
-    return target in allowed[current]
+    return target in allowed.get(current, set())
 
 
 def verify_webhook_signature(body: bytes, signature: str) -> bool:
     expected = hmac.new(WEBHOOK_SECRET.encode(), body, hashlib.sha256).hexdigest()
-    supplied = signature.removeprefix("sha256=")
-    return hmac.compare_digest(expected, supplied)
+    supplied = signature.strip()
+    if supplied.startswith("sha256="):
+        supplied = supplied.removeprefix("sha256=")
+    if len(supplied) != 64 or any(
+        character not in "0123456789abcdefABCDEF" for character in supplied
+    ):
+        return False
+    return hmac.compare_digest(expected, supplied.lower())
 
 
 @app.get("/health")
@@ -171,7 +188,14 @@ async def receive_payment_webhook(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail="Invalid webhook payload") from exc
 
-    payload_hash = hashlib.sha256(raw_body).hexdigest()
+    # Hash the validated payload, not the raw JSON bytes. Whitespace and key order
+    # must not turn a legitimate retry into an idempotency conflict.
+    canonical_payload = json.dumps(
+        payload.model_dump(mode="json"),
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    payload_hash = hashlib.sha256(canonical_payload).hexdigest()
     existing_event = db.query(WebhookEvent).filter_by(event_id=payload.event_id).first()
     if existing_event:
         if existing_event.payload_hash != payload_hash:
