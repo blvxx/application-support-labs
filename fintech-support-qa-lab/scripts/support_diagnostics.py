@@ -22,7 +22,9 @@ from sqlalchemy.engine import make_url
 MAX_LOG_EVENTS = 20_000
 MAX_RESPONSE_BYTES = 1_000_000
 MAX_ITERATIONS = 50
-SAFE_CORRELATION_ID = re.compile(r"^[A-Za-z0-9._:-]{1,80}$")
+SAFE_CORRELATION_ID = re.compile(r"^(?:corr|req|trace)-[A-Za-z0-9._:-]{1,72}$")
+SAFE_EVENT_NAME = re.compile(r"^[a-z][a-z0-9_-]{0,30}\\.[a-z][a-z0-9_.-]{0,45}$")
+SAFE_LEVELS = {"DEBUG", "INFO", "WARNING", "WARN", "ERROR", "CRITICAL"}
 
 FINANCIAL_P1_CODES = {
     "possible_duplicate_paid_payments",
@@ -180,11 +182,15 @@ def summarize_logs(log_path: Path) -> dict:
                     raise ValueError(f"invalid JSON on line {line_number}") from None
                 if not isinstance(event, dict):
                     raise ValueError(f"expected a JSON object on line {line_number}")
-                level = str(event.get("level", "UNKNOWN")).upper()[:16]
-                event_name = event.get("event", "unknown")
-                if not isinstance(event_name, str):
-                    event_name = "unknown"
-                event_name = event_name[:80]
+                raw_level = str(event.get("level", "UNKNOWN")).upper()[:16]
+                level = raw_level if raw_level in SAFE_LEVELS else "OTHER"
+                raw_event_name = event.get("event", "unknown")
+                event_name = (
+                    raw_event_name
+                    if isinstance(raw_event_name, str)
+                    and SAFE_EVENT_NAME.fullmatch(raw_event_name)
+                    else "other"
+                )
                 levels[level] += 1
                 events[event_name] += 1
                 if level in {"ERROR", "WARNING", "WARN"}:
