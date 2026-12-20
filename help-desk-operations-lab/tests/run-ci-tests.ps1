@@ -80,6 +80,147 @@ try {
             throw "Expected read-only diagnostics marker was not found."
         }
     }
+    Invoke-CiCheck -Name "mocked-targeted-dns-tcp-and-network-details" -Action {
+        $scriptPath = (Resolve-Path "help-desk-operations-lab/scripts/collect_windows_diagnostics.ps1").Path
+        $output = Join-Path $env:RUNNER_TEMP "helpdesk-targeted-diagnostics"
+
+        function Get-CimInstance {
+            [CmdletBinding()]
+            param([string]$ClassName, [string]$Filter)
+            switch ($ClassName) {
+                "Win32_OperatingSystem" {
+                    return [pscustomobject]@{
+                        Caption = "Microsoft Windows Test"
+                        Version = "10.0"
+                        BuildNumber = "99999"
+                        LastBootUpTime = "2026-12-20T08:00:00Z"
+                    }
+                }
+                "Win32_LogicalDisk" {
+                    return [pscustomobject]@{
+                        DeviceID = "C:"
+                        FreeSpace = 10GB
+                        Size = 100GB
+                    }
+                }
+                default { throw "Unexpected CIM class in test: $ClassName" }
+            }
+        }
+        function Get-NetAdapter {
+            [CmdletBinding()]
+            param()
+            return [pscustomobject]@{
+                Name = "Mock Ethernet"
+                Status = "Up"
+                LinkSpeed = "1 Gbps"
+            }
+        }
+        function Get-NetIPConfiguration {
+            [CmdletBinding()]
+            param()
+            return [pscustomobject]@{
+                InterfaceAlias = "Mock Ethernet"
+                IPv4Address = @([pscustomobject]@{ IPAddress = "192.0.2.25" })
+                IPv4DefaultGateway = @([pscustomobject]@{ NextHop = "192.0.2.1" })
+                DNSServer = @([pscustomobject]@{ ServerAddresses = @("192.0.2.53") })
+            }
+        }
+        function Resolve-DnsName {
+            [CmdletBinding()]
+            param([string]$Name)
+            return [pscustomobject]@{
+                Name = $Name
+                Type = "A"
+                IPAddress = "203.0.113.10"
+            }
+        }
+        function Test-NetConnection {
+            [CmdletBinding()]
+            param([string]$ComputerName, [int]$Port, [ActionPreference]$WarningAction)
+            return [pscustomobject]@{
+                RemoteAddress = "203.0.113.10"
+                TcpTestSucceeded = $true
+            }
+        }
+
+        try {
+            & $scriptPath -TargetHost "support.example.test" -TargetPort 8443 -IncludeNetworkDetails -OutputDirectory $output
+            $reportFile = Get-ChildItem -LiteralPath $output -Filter "windows-diagnostics-*.txt" | Select-Object -First 1
+            if (-not $reportFile) {
+                throw "Targeted diagnostics did not create a report."
+            }
+            $report = Get-Content -LiteralPath $reportFile.FullName -Raw
+            foreach ($expected in @(
+                "support.example.test A 203.0.113.10",
+                "TCP test succeeded: True",
+                "IPv4: 192.0.2.25",
+                "Gateway: 192.0.2.1",
+                "DNS: 192.0.2.53"
+            )) {
+                if ($report -notmatch [regex]::Escape($expected)) {
+                    throw "Expected mocked diagnostic output was missing: $expected"
+                }
+            }
+
+            # A failed DNS lookup and closed TCP port must be represented as findings,
+            # not terminate collection or trigger any recovery action.
+            function Resolve-DnsName {
+                [CmdletBinding()]
+                param([string]$Name)
+                throw "Synthetic DNS lookup failure"
+            }
+            function Test-NetConnection {
+                [CmdletBinding()]
+                param([string]$ComputerName, [int]$Port, [ActionPreference]$WarningAction)
+                return [pscustomobject]@{
+                    RemoteAddress = $null
+                    TcpTestSucceeded = $false
+                }
+            }
+
+            $failureOutput = Join-Path $env:RUNNER_TEMP "helpdesk-targeted-failures"
+            & $scriptPath -TargetHost "missing.example.test" -TargetPort 8443 -OutputDirectory $failureOutput
+            $failureFile = Get-ChildItem -LiteralPath $failureOutput -Filter "windows-diagnostics-*.txt" | Select-Object -First 1
+            if (-not $failureFile) {
+                throw "Diagnostics did not save a report after mocked network failures."
+            }
+            $failureReport = Get-Content -LiteralPath $failureFile.FullName -Raw
+            if ($failureReport -notmatch "DNS lookup error: Synthetic DNS lookup failure") {
+                throw "DNS failure was not captured in the diagnostic report."
+            }
+            if ($failureReport -notmatch "TCP test succeeded: False") {
+                throw "TCP failure was not captured in the diagnostic report."
+            }
+        }
+        finally {
+            foreach ($functionName in @(
+                "Get-CimInstance",
+                "Get-NetAdapter",
+                "Get-NetIPConfiguration",
+                "Resolve-DnsName",
+                "Test-NetConnection"
+            )) {
+                Remove-Item -Path ("Function:\\{0}" -f $functionName) -ErrorAction SilentlyContinue
+            }
+            Remove-Item -LiteralPath $output -Recurse -Force -ErrorAction SilentlyContinue
+            $failureOutput = Join-Path $env:RUNNER_TEMP "helpdesk-targeted-failures"
+            Remove-Item -LiteralPath $failureOutput -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    Invoke-CiCheck -Name "target-port-validation" -Action {
+        $scriptPath = (Resolve-Path "help-desk-operations-lab/scripts/collect_windows_diagnostics.ps1").Path
+        $output = Join-Path $env:RUNNER_TEMP "helpdesk-invalid-port"
+        & pwsh -NoProfile -File $scriptPath -TargetHost "support.example.test" -TargetPort 70000 -OutputDirectory $output 2>$null
+        $exitCode = $LASTEXITCODE
+        if ($exitCode -eq 0) {
+            throw "Out-of-range TCP port was not rejected."
+        }
+        if (Test-Path -LiteralPath $output) {
+            throw "Output directory was created despite parameter validation failure."
+        }
+    }
+
 }
 finally {
     Pop-Location
