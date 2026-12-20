@@ -19,6 +19,9 @@ A local, synthetic payment API and webhook sandbox for support engineering, inte
 - Keep payment-state changes, webhook-event persistence and any resulting ledger journal in the same database transaction.
 - When a payment becomes paid, create exactly two balanced ledger lines: debit `processor_clearing`, credit `merchant_payable`. Do not create settlement lines for failed payments.
 - Keep reconciliation read-only. Report discrepancies with stable finding codes; do not silently repair payment or ledger rows.
+- Detect duplicate paid payments as candidates only; require processor transaction IDs and settlement evidence before claiming a duplicate charge.
+- Treat old pending payments as webhook-delivery investigation candidates, not proof that a webhook was lost.
+- The incident simulator must override `DATABASE_URL`, use a temporary SQLite database, dispose its engine and never perform recovery actions or contact external providers.
 - Treat the demo ledger as illustrative, not a complete accounting model. Do not claim real accounting, banking or regulatory correctness.
 - SQL investigation examples should be read-only. Do not introduce manual state-repair SQL as a normal recovery path.
 - Do not log secrets or raw authorization/signature material.
@@ -32,6 +35,7 @@ pip install -r requirements.txt
 pytest -q
 python scripts/analyze_logs.py
 python scripts/analyze_logs.py --level ERROR
+python scripts/simulate_financial_incident.py
 ```
 
-The CI workflow runs the test suite against a PostgreSQL service and separately builds/runs the Docker Compose stack. Report only checks that have actually passed; do not claim production readiness, financial correctness certification or real payment processing.
+The CI workflow runs the test suite against a PostgreSQL service, runs the isolated incident simulator and separately builds/runs the Docker Compose stack. Report only checks that have actually passed; do not claim production readiness, financial correctness certification or real payment processing.
