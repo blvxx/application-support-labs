@@ -104,6 +104,30 @@ Confirm the environment, payment ID, and customer reference. A payment created i
 
 The reconciliation endpoint is intentionally read-only. It is unauthenticated in this local demo and must be protected or removed before any non-demo deployment.
 
+## 7. Simulate duplicate payments, delayed webhooks and ledger damage
+
+Run the isolated exercise from the project directory:
+
+```bash
+python scripts/simulate_financial_incident.py
+```
+
+The simulator uses a temporary SQLite database, overrides the shell's `DATABASE_URL` before importing the application and removes the temporary database at exit. It does not call external payment providers, send webhook requests or touch the configured application database.
+
+**Scenarios**
+- Two paid records with the same customer reference, amount and currency. This is a duplicate-payment candidate, not confirmation of two external charges.
+- A payment still pending after the 15-minute threshold. This may indicate delayed or missing event delivery, but provider delivery logs are required to establish what happened.
+- An intentionally damaged ledger debit line. This validates detection of an unbalanced journal and payment/ledger amount mismatch.
+
+**Recommended handling**
+1. Preserve the generated JSON report and all referenced payment IDs.
+2. For duplicate candidates, compare processor transaction IDs, order ID, timestamps and settlement evidence before any refund or reversal.
+3. For stale pending payments, inspect provider delivery attempts and verify the original event. Retry only after confirming current state, using the original event ID.
+4. For ledger differences, preserve original rows and source-event references. Use a separately reviewed corrective/reversal journal if a correction is approved; do not edit or delete the original lines.
+5. Rerun read-only reconciliation after an approved recovery and document the verification evidence.
+
+The simulator only generates evidence and recommendations. It never performs recovery actions.
+
 ## Operational note
 
 `/health` is a process-level check. `/health/ready` executes `SELECT 1` against the configured database and is the readiness signal for database-dependent operations.
