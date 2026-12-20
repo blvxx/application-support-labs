@@ -136,7 +136,7 @@ try {
         }
         function Test-NetConnection {
             [CmdletBinding()]
-            param([string]$ComputerName, [int]$Port, [ActionPreference]$WarningAction)
+            param([string]$ComputerName, [int]$Port)
             return [pscustomobject]@{
                 RemoteAddress = "203.0.113.10"
                 TcpTestSucceeded = $true
@@ -211,7 +211,7 @@ try {
     Invoke-CiCheck -Name "target-port-validation" -Action {
         $scriptPath = (Resolve-Path "help-desk-operations-lab/scripts/collect_windows_diagnostics.ps1").Path
         $output = Join-Path $env:RUNNER_TEMP "helpdesk-invalid-port"
-        & pwsh -NoProfile -File $scriptPath -TargetHost "support.example.test" -TargetPort 70000 -OutputDirectory $output 2>$null
+        & pwsh -NoProfile -File $scriptPath -TargetHost "support.example.test" -TargetPort 70000 -OutputDirectory $output 2>&1 | Out-String | Out-Null
         $exitCode = $LASTEXITCODE
         if ($exitCode -eq 0) {
             throw "Out-of-range TCP port was not rejected."
