@@ -27,6 +27,8 @@ A local, synthetic payment API and webhook sandbox for support engineering, inte
 - Keep API probe repetitions capped and limited to health/readiness endpoints. Do not create a high-volume load generator or write traffic.
 - Keep priority mapping deterministic and distinguish investigation candidates from confirmed duplicate charges or lost webhooks.
 - Generated handover reports must state evidence boundaries and must not assert root cause without corroborating evidence.
+- QA scenario templates must use synthetic placeholders, stable IDs and explicit expected behavior; valid webhook examples must never embed a real secret or precomputed signature.
+- Scenario generation is offline and must not send requests to an API or payment provider.
 - Treat the demo ledger as illustrative, not a complete accounting model. Do not claim real accounting, banking or regulatory correctness.
 - SQL investigation examples should be read-only. Do not introduce manual state-repair SQL as a normal recovery path.
 - Do not log secrets or raw authorization/signature material.
@@ -42,6 +44,7 @@ python scripts/analyze_logs.py
 python scripts/analyze_logs.py --level ERROR
 python scripts/simulate_financial_incident.py
 python scripts/support_diagnostics.py
+python scripts/generate_qa_scenarios.py --format json --output reports/qa-scenarios.json
 ```
 
 The CI workflow runs the test suite against a PostgreSQL service, runs the isolated incident simulator, and separately builds/runs Docker Compose with read-only API/PostgreSQL diagnostics and uploaded handover artifacts. Report only checks that have actually passed; do not claim production readiness, financial correctness certification or real payment processing.
