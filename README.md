@@ -83,8 +83,9 @@ Evidence includes:
 - HMAC webhook verification and idempotent event processing.
 - Atomic double-entry demo ledger and read-only payment reconciliation.
 - Isolated synthetic incident simulator for duplicate-payment candidates, stale pending payments and ledger corruption, with a JSON evidence report and safe recovery recommendations.
-- SQL investigation playbook, Postman collection and synthetic log-analysis CLI.
-- Docker Compose, PostgreSQL-backed CI tests and downloadable CI evidence artifacts.
+- Read-only support diagnostics CLI with API/PostgreSQL/log checks, priority classification and Markdown L2 handover.
+- Offline QA scenario generator for positive, negative, webhook-security, state-transition and idempotency cases.
+- SQL investigation playbook, Postman collection, Docker Compose and downloadable CI evidence artifacts.
 
 ### 5. Support Operations Analytics
 
