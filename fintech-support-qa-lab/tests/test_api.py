@@ -102,6 +102,38 @@ def test_reject_invalid_amount():
     assert response.status_code == 422
 
 
+@pytest.mark.parametrize("amount", [True, 1.5, "159900"])
+def test_reject_non_integer_amount(amount):
+    response = client.post(
+        "/payments",
+        json={
+            "customer_reference": "ORDER-1002",
+            "amount_minor": amount,
+            "currency": "RUB",
+        },
+    )
+    assert response.status_code == 422
+
+
+def test_customer_reference_is_trimmed_and_blank_value_is_rejected():
+    created = client.post(
+        "/payments",
+        json={
+            "customer_reference": "  ORDER-TRIM  ",
+            "amount_minor": 159900,
+            "currency": "RUB",
+        },
+    )
+    assert created.status_code == 201
+    assert created.json()["customer_reference"] == "ORDER-TRIM"
+
+    blank = client.post(
+        "/payments",
+        json={"customer_reference": "   ", "amount_minor": 159900, "currency": "RUB"},
+    )
+    assert blank.status_code == 422
+
+
 def test_unknown_payment_returns_404():
     response = client.get("/payments/99999")
     assert response.status_code == 404
@@ -150,9 +182,45 @@ def test_webhook_is_idempotent_for_same_event_and_payload():
     body, headers = signed_headers(payload)
     first = client.post("/webhooks/payment-status", content=body, headers=headers)
     second = client.post("/webhooks/payment-status", content=body, headers=headers)
+
+    reordered_payload = {
+        "status": "paid",
+        "payment_id": payment_id,
+        "event_id": "evt-1003",
+    }
+    reordered_body = json.dumps(reordered_payload, indent=2).encode()
+    _, reordered_headers = signed_headers(reordered_payload)
+    third = client.post(
+        "/webhooks/payment-status",
+        content=reordered_body,
+        headers=reordered_headers,
+    )
+
     assert first.status_code == 200
     assert second.status_code == 200
     assert second.json()["duplicate"] is True
+    assert third.status_code == 200
+    assert third.json()["duplicate"] is True
+
+
+def test_webhook_rejects_blank_event_id():
+    payment_id = create_payment("ORDER-WH-BLANK")
+    payload = {"event_id": "   ", "payment_id": payment_id, "status": "paid"}
+    body, headers = signed_headers(payload)
+
+    response = client.post("/webhooks/payment-status", content=body, headers=headers)
+
+    assert response.status_code == 422
+    assert client.get(f"/payments/{payment_id}").json()["status"] == "pending"
+
+
+def test_webhook_returns_404_for_unknown_payment():
+    payload = {"event_id": "evt-unknown-payment", "payment_id": 999999, "status": "paid"}
+    body, headers = signed_headers(payload)
+
+    response = client.post("/webhooks/payment-status", content=body, headers=headers)
+
+    assert response.status_code == 404
 
 
 def test_webhook_rejects_reused_event_id_with_different_payload():
