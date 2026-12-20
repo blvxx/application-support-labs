@@ -83,6 +83,79 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertEqual(len(parsed["errors"]), 1)
 
+    def test_every_registered_rule_has_a_representative_fixture(self):
+        examples = [
+            ("SYSTEMD_UNIT_FAILED", "Failed to start Demo API service"),
+            ("DISK_SPACE", "write failed: No space left on device"),
+            ("OOM_KILL", "Out of memory: Killed process 412"),
+            ("TLS_EXPIRED", "SSL error: certificate has expired"),
+            ("DB_POOL_EXHAUSTED", "database connection pool timeout"),
+            ("NGINX_UPSTREAM_TIMEOUT", "upstream timed out while reading response header"),
+            ("NGINX_UPSTREAM_REFUSED", "connect() failed (111: Connection refused) while connecting to upstream"),
+            ("DNS_FAILURE", "Temporary failure in name resolution"),
+            ("PERMISSION_DENIED", "open() failed: Permission denied"),
+            ("CONNECTION_REFUSED", "client error: ECONNREFUSED"),
+        ]
+        for expected_rule, message in examples:
+            with self.subTest(rule=expected_rule):
+                findings = analyze_lines([message])
+                self.assertEqual(len(findings), 1)
+                self.assertEqual(findings[0]["rule_id"], expected_rule)
+
+    def test_severity_filter_keeps_critical_and_high_findings(self):
+        from io import StringIO
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "mixed.log"
+            path.write_text(
+                "No space left on device\\n"
+                "Temporary failure in name resolution\\n"
+                "ECONNREFUSED\\n",
+                encoding="utf-8",
+            )
+            output = StringIO()
+            original_stdout = sys.stdout
+            try:
+                sys.stdout = output
+                code = main([str(path), "--format", "json", "--min-severity", "HIGH"])
+            finally:
+                sys.stdout = original_stdout
+
+        parsed = json.loads(output.getvalue())
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            {item["severity"] for item in parsed["findings"]},
+            {"CRITICAL", "HIGH"},
+        )
+        self.assertEqual(parsed["finding_count"], 2)
+
+    def test_valid_findings_are_preserved_when_another_input_is_missing(self):
+        from io import StringIO
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "valid.log"
+            path.write_text("No space left on device\\n", encoding="utf-8")
+            output = StringIO()
+            original_stdout = sys.stdout
+            try:
+                sys.stdout = output
+                code = main(
+                    [
+                        str(path),
+                        str(Path(directory) / "missing.log"),
+                        "--format",
+                        "json",
+                    ]
+                )
+            finally:
+                sys.stdout = original_stdout
+
+        parsed = json.loads(output.getvalue())
+        self.assertEqual(code, 2)
+        self.assertEqual(parsed["finding_count"], 1)
+        self.assertEqual(parsed["findings"][0]["rule_id"], "DISK_SPACE")
+        self.assertEqual(len(parsed["errors"]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
