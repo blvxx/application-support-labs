@@ -98,6 +98,47 @@ ORDER BY p.id, le.id;
 
 The API equivalent is the read-only `GET /ops/reconciliation` endpoint. A clean report returns `status: "ok"`; findings return `status: "issues_found"` with machine-readable codes and payment IDs. Neither the endpoint nor these queries perform automatic repair.
 
+## 7. Investigate duplicate-payment and stale-pending candidates
+
+Find multiple paid records with the same order reference, amount and currency:
+
+```sql
+SELECT customer_reference, amount_minor, currency,
+       COUNT(*) AS paid_payment_count,
+       ARRAY_AGG(id ORDER BY id) AS payment_ids,
+       MIN(created_at) AS first_paid_record,
+       MAX(created_at) AS last_paid_record
+FROM payments
+WHERE status = 'paid'
+GROUP BY customer_reference, amount_minor, currency
+HAVING COUNT(*) > 1
+ORDER BY paid_payment_count DESC, customer_reference;
+```
+
+This detects candidates only. Compare provider-side transaction IDs and settlement statements before deciding whether an external charge was duplicated.
+
+Find pending payments older than the 15-minute triage threshold:
+
+```sql
+SELECT id, customer_reference, amount_minor, currency, created_at,
+       FLOOR(EXTRACT(EPOCH FROM (NOW() - created_at)) / 60) AS age_minutes
+FROM payments
+WHERE status = 'pending'
+  AND created_at <= NOW() - INTERVAL '15 minutes'
+ORDER BY created_at;
+```
+
+An old pending record is not proof of a lost webhook. Check the provider's delivery log, event ID and original request details. The simulator intentionally does not generate or replay an external webhook.
+
+The isolated simulator exercises these cases alongside a damaged ledger journal:
+
+```bash
+python scripts/simulate_financial_incident.py
+python scripts/simulate_financial_incident.py --output reports/financial-incident-report.json
+```
+
+It creates and removes a temporary SQLite database and does not use the configured application database.
+
 ## Suggested incident notes
 
 Record the customer reference, payment ID, event ID, timestamps with timezone, observed status, query used, relevant log correlation ID, and the next owner/action. Redact secrets and personal/payment-card data.
