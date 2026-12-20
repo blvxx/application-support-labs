@@ -1,0 +1,34 @@
+# AGENTS.md — Fintech Support & QA Lab
+
+## Project purpose
+A local, synthetic payment API and webhook sandbox for support engineering, integration QA, PostgreSQL diagnostics and incident investigation. It does not process real payments or represent a production banking system.
+
+## Read before changing
+- `README.md` for setup and supported workflows.
+- `src/app/main.py` for API contracts, payment transitions and webhook behavior.
+- `tests/` for the expected API, integration and log-analysis behavior.
+- `docs/payment-lifecycle.md`, `docs/webhooks.md` and `docs/incident-runbook.md` for operational boundaries.
+- `.github/workflows/fintech-support-qa-lab.yml` for the checks that CI actually executes.
+
+## Engineering rules
+- Use synthetic identifiers, records, secrets and logs only. Never add real customer, cardholder, bank or production data.
+- Keep payment amounts in minor currency units; do not use floating-point values for money.
+- Keep payment status transitions explicit. Terminal states must not silently transition to another state.
+- Verify webhook HMAC signatures over the exact raw request bytes.
+- Keep idempotency based on the validated event content and a unique event ID. A retry with the same logical payload must not apply a second state change; reusing an event ID for different values must be rejected.
+- Keep payment-state changes and webhook-event persistence in the same database transaction.
+- SQL investigation examples should be read-only. Do not introduce manual state-repair SQL as a normal recovery path.
+- Do not log secrets or raw authorization/signature material.
+- Keep SQLite tests isolated from PostgreSQL integration checks. Restore FastAPI dependency overrides and dispose test engines during cleanup.
+- Update the README and relevant runbooks when API behavior or supported test workflows change.
+
+## Verification
+From this directory:
+```bash
+pip install -r requirements.txt
+pytest -q
+python scripts/analyze_logs.py
+python scripts/analyze_logs.py --level ERROR
+```
+
+The CI workflow runs the test suite against a PostgreSQL service and separately builds/runs the Docker Compose stack. Report only checks that have actually passed; do not claim production readiness, financial correctness certification or real payment processing.
