@@ -26,14 +26,14 @@ signature = hmac.new(
 
 ## Idempotency behavior
 
-- First delivery: validate signature and payload, apply the payment transition and store the event ID + payload hash in one database transaction.
-- Exact retry: return HTTP 200 with `duplicate: true`; do not apply the transition again.
-- Same event ID with a different payload: return HTTP 409.
+- First delivery: validate the signature and payload, apply the payment transition and store the event ID + canonical payload hash in one database transaction.
+- Retry with the same validated field values: return HTTP 200 with `duplicate: true`; JSON whitespace and object-key order do not affect idempotency.
+- Reusing an event ID with different validated field values: return HTTP 409.
 - Unknown payment: return HTTP 404.
 - Invalid signature: return HTTP 401.
 - Unsupported payment transition: return HTTP 409.
 
-The unique database constraint on `event_id` protects against concurrent duplicate deliveries. The payload hash prevents reuse of an event ID for different data.
+The unique database constraint on `event_id` protects against concurrent duplicate deliveries. The payload hash is computed from the validated fields in stable key order, so harmless JSON formatting changes do not create false conflicts. It prevents reuse of an event ID for different payment data.
 
 ## Troubleshooting checklist
 
