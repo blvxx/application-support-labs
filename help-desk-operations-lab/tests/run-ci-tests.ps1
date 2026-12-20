@@ -134,13 +134,17 @@ try {
                 IPAddress = "203.0.113.10"
             }
         }
-        $script:mockTcpTestSucceeded = $true
         function Test-NetConnection {
             [CmdletBinding()]
             param([string]$ComputerName, [int]$Port)
+            $tcpSucceeded = $ComputerName -eq "support.example.test"
+            $remoteAddress = $null
+            if ($tcpSucceeded) {
+                $remoteAddress = "203.0.113.10"
+            }
             return [pscustomobject]@{
-                RemoteAddress = if ($script:mockTcpTestSucceeded) { "203.0.113.10" } else { $null }
-                TcpTestSucceeded = $script:mockTcpTestSucceeded
+                RemoteAddress = $remoteAddress
+                TcpTestSucceeded = $tcpSucceeded
             }
         }
 
@@ -170,8 +174,6 @@ try {
                 param([string]$Name)
                 throw "Synthetic DNS lookup failure"
             }
-            $script:mockTcpTestSucceeded = $false
-
             $failureOutput = Join-Path $env:RUNNER_TEMP "helpdesk-targeted-failures"
             & $scriptPath -TargetHost "missing.example.test" -TargetPort 8443 -OutputDirectory $failureOutput
             $failureFile = Get-ChildItem -LiteralPath $failureOutput -Filter "windows-diagnostics-*.txt" | Select-Object -First 1
