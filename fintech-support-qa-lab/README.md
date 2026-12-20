@@ -11,6 +11,7 @@ A practical sandbox for demonstrating API testing, SQL investigation, incident t
 - Balanced two-line demo settlement ledger, posted atomically with the paid transition.
 - Read-only payment/ledger reconciliation endpoint with machine-readable discrepancy findings.
 - Isolated financial incident simulator for duplicate-payment candidates, stale pending payments and ledger corruption.
+- Read-only support diagnostics CLI with API/PostgreSQL/log checks, priority classification and Markdown L2 handover.
 - Automated API tests with pytest and FastAPI TestClient.
 - HMAC-SHA256 webhook signature validation.
 - Idempotent webhook processing with event-ID uniqueness and canonical payload-hash conflict detection; harmless JSON whitespace/key-order differences do not create false conflicts.
@@ -60,6 +61,30 @@ python scripts/simulate_financial_incident.py --output reports/financial-inciden
 
 The simulator always overrides `DATABASE_URL` and uses a temporary SQLite database that is removed at exit. It never uses the application's configured database, sends real webhooks or performs recovery actions. Scenarios, finding codes and safe investigation steps are documented in [docs/financial-incident-simulation.md](docs/financial-incident-simulation.md).
 
+## Collect support diagnostics and create an L2 handover
+
+Run the read-only diagnostics CLI:
+
+```bash
+python scripts/support_diagnostics.py
+```
+
+To probe a local API, inspect a database and save both JSON and Markdown handover reports:
+
+```bash
+python scripts/support_diagnostics.py \
+  --base-url http://localhost:8000 \
+  --database-url "$DATABASE_URL" \
+  --logfile samples/payment-api.log \
+  --iterations 5 \
+  --json-output reports/support-diagnostics.json \
+  --markdown-output reports/l2-handover.md
+```
+
+The CLI sends GET requests only, performs PostgreSQL checks in a read-only transaction, opens existing SQLite files in read-only mode and never copies raw log messages, customer references or credentials into reports. Up to 50 repeated health/readiness probes provide a small read-only availability/latency smoke test. Priority mapping and privacy boundaries are documented in [docs/support-diagnostics.md](docs/support-diagnostics.md).
+
+The same diagnostic CLI runs in the Docker Compose CI job; CI uploads JSON and Markdown handover artifacts alongside the test reports.
+
 ## Analyze the synthetic logs
 
 From the project root:
@@ -102,8 +127,8 @@ Webhook details are documented in [docs/webhooks.md](docs/webhooks.md). Ledger s
 
 ```
 src/app/       FastAPI application, payment persistence and settlement ledger
-tests/         API, webhook and log analyzer tests
-docs/          Support and integration documentation
+tests/         API, webhook, diagnostics, incident and log analyzer tests
+docs/          Support, diagnostics and integration documentation
 samples/       Synthetic application logs
 scripts/       Log analysis CLI
 ```
@@ -118,6 +143,8 @@ scripts/       Log analysis CLI
 - [x] Read-only payment/ledger reconciliation and discrepancy detection
 - [x] Duplicate-paid and stale-pending incident candidate detection
 - [x] Isolated financial incident simulator with JSON report and safe recovery recommendations
+- [x] Read-only API/PostgreSQL/log diagnostics and L2 handover CLI
+- [x] Small repeated GET health/readiness smoke checks and negative webhook/retry-burst tests
 - [x] SQL investigation playbook
 - [x] Synthetic incident logs and analysis CLI
 - [x] PostgreSQL API and signed-webhook integration test in CI
@@ -125,6 +152,10 @@ scripts/       Log analysis CLI
 - [x] Docker Compose build and API smoke test in CI
 - [ ] Local Docker Compose smoke test
 - [x] Postman collection with signed webhook request
+
+## Support diagnostic scope
+
+The support diagnostics CLI is read-only. It sends GET requests to the API, uses a read-only PostgreSQL transaction or SQLite URI mode `ro`, summarizes approved log metadata and emits a privacy-conscious handover. It does not contain a recovery command. Use it only with an environment you are authorized to inspect; do not expose the demo reconciliation endpoint outside a controlled local environment. Details are in [docs/support-diagnostics.md](docs/support-diagnostics.md).
 
 ## Ledger and reconciliation scope
 
