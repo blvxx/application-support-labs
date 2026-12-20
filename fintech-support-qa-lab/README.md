@@ -43,8 +43,8 @@ pytest -q
 
 ## CI evidence
 
-[Fintech Support QA Lab — successful GitHub Actions run](https://github.com/blvxx/application-support-labs/actions/runs/50658855492)  
-Verified revision: `ee460b8` · **28 tests passed** against the PostgreSQL CI service. The isolated incident simulator ran with a temporary SQLite database; its JSON report and the JUnit test report were uploaded as CI artifacts. The Docker Compose build, readiness check, payment creation and persisted-payment readback smoke test also passed. Pytest reports one non-blocking upstream Starlette/AnyIO deprecation warning.
+[Fintech Support QA Lab — successful GitHub Actions run](https://github.com/blvxx/application-support-labs/actions/runs/50659976745)  
+Verified revision: `ef43145` · **43 tests passed** against the PostgreSQL CI service. CI generated 12 QA scenarios in JSON/Markdown, ran the isolated incident simulator and read-only PostgreSQL diagnostics, and uploaded JUnit, scenario, simulator and handover artifacts. Docker Compose smoke passed with five repeated read-only API health/readiness probes and PostgreSQL reconciliation. Pytest reports one non-blocking upstream Starlette/AnyIO deprecation warning.
 
 ## Simulate a financial incident
 
