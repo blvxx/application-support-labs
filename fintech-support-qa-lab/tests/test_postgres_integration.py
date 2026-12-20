@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from app.main import Base, WEBHOOK_SECRET, app, get_db
+from app.main import Base, LedgerEntry, WEBHOOK_SECRET, app, get_db
 
 DATABASE_URL = os.getenv("TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(
@@ -87,6 +87,23 @@ def test_payment_api_and_signed_webhook_use_postgres():
             updated = client.get(f"/payments/{payment_id}")
             assert updated.status_code == 200
             assert updated.json()["status"] == "paid"
+
+            reconciliation = client.get("/ops/reconciliation")
+            assert reconciliation.status_code == 200
+            assert reconciliation.json()["status"] == "ok"
+
+            with TestingSessionLocal() as db:
+                ledger_entries = (
+                    db.query(LedgerEntry)
+                    .filter_by(payment_id=payment_id)
+                    .all()
+                )
+            assert len(ledger_entries) == 2
+            assert {entry.amount_minor for entry in ledger_entries} == {12500}
+            assert {entry.currency for entry in ledger_entries} == {"RUB"}
+            assert {entry.source_event_id for entry in ledger_entries} == {
+                payload["event_id"]
+            }
     finally:
         if previous_override is None:
             app.dependency_overrides.pop(get_db, None)
