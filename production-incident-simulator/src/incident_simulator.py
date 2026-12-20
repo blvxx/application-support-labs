@@ -44,6 +44,9 @@ def correlate_logs(
     logs: list[dict[str, Any]],
     window_minutes: int = 10,
 ) -> list[dict[str, Any]]:
+    if isinstance(window_minutes, bool) or not isinstance(window_minutes, int) or window_minutes < 0:
+        raise ValueError("window_minutes must be a non-negative integer")
+
     alert_time = parse_timestamp(str(alert["starts_at"]))
     earliest = alert_time - timedelta(minutes=window_minutes)
     latest = alert_time + timedelta(minutes=window_minutes)
