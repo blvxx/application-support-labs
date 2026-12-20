@@ -108,9 +108,9 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "mixed.log"
             path.write_text(
-                "No space left on device\\n"
-                "Temporary failure in name resolution\\n"
-                "ECONNREFUSED\\n",
+                "No space left on device\n"
+                "Temporary failure in name resolution\n"
+                "ECONNREFUSED\n",
                 encoding="utf-8",
             )
             output = StringIO()
@@ -134,7 +134,7 @@ class CliTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "valid.log"
-            path.write_text("No space left on device\\n", encoding="utf-8")
+            path.write_text("No space left on device\n", encoding="utf-8")
             output = StringIO()
             original_stdout = sys.stdout
             try:
