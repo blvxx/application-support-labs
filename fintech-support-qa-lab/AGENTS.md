@@ -22,6 +22,11 @@ A local, synthetic payment API and webhook sandbox for support engineering, inte
 - Detect duplicate paid payments as candidates only; require processor transaction IDs and settlement evidence before claiming a duplicate charge.
 - Treat old pending payments as webhook-delivery investigation candidates, not proof that a webhook was lost.
 - The incident simulator must override `DATABASE_URL`, use a temporary SQLite database, dispose its engine and never perform recovery actions or contact external providers.
+- Support diagnostics must remain read-only: API checks use GET only; PostgreSQL starts a READ ONLY transaction; SQLite opens only an existing file in URI mode=ro.
+- Never add raw log messages, customer references, signatures, database URLs, credentials or driver error messages to diagnostic output. Extend the allowlist only for clearly non-sensitive operational metadata.
+- Keep API probe repetitions capped and limited to health/readiness endpoints. Do not create a high-volume load generator or write traffic.
+- Keep priority mapping deterministic and distinguish investigation candidates from confirmed duplicate charges or lost webhooks.
+- Generated handover reports must state evidence boundaries and must not assert root cause without corroborating evidence.
 - Treat the demo ledger as illustrative, not a complete accounting model. Do not claim real accounting, banking or regulatory correctness.
 - SQL investigation examples should be read-only. Do not introduce manual state-repair SQL as a normal recovery path.
 - Do not log secrets or raw authorization/signature material.
@@ -36,6 +41,7 @@ pytest -q
 python scripts/analyze_logs.py
 python scripts/analyze_logs.py --level ERROR
 python scripts/simulate_financial_incident.py
+python scripts/support_diagnostics.py
 ```
 
-The CI workflow runs the test suite against a PostgreSQL service, runs the isolated incident simulator and separately builds/runs the Docker Compose stack. Report only checks that have actually passed; do not claim production readiness, financial correctness certification or real payment processing.
+The CI workflow runs the test suite against a PostgreSQL service, runs the isolated incident simulator, and separately builds/runs Docker Compose with read-only API/PostgreSQL diagnostics and uploaded handover artifacts. Report only checks that have actually passed; do not claim production readiness, financial correctness certification or real payment processing.
