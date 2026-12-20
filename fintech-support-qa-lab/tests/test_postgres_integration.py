@@ -10,6 +10,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from app.main import Base, LedgerEntry, WEBHOOK_SECRET, app, get_db
+from scripts.support_diagnostics import inspect_database_read_only
 
 DATABASE_URL = os.getenv("TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(
@@ -104,6 +105,12 @@ def test_payment_api_and_signed_webhook_use_postgres():
             assert {entry.source_event_id for entry in ledger_entries} == {
                 payload["event_id"]
             }
+
+            diagnostics = inspect_database_read_only(DATABASE_URL)
+            assert diagnostics["status"] == "available"
+            assert diagnostics["engine"] == "postgresql"
+            assert diagnostics["table_counts"]["payments"] >= 1
+            assert diagnostics["table_counts"]["ledger_entries"] >= 2
     finally:
         if previous_override is None:
             app.dependency_overrides.pop(get_db, None)
