@@ -5,10 +5,19 @@ import os
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Generator
+from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import DateTime, Integer, String, create_engine, text
+from sqlalchemy import (
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    UniqueConstraint,
+    create_engine,
+    text,
+)
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
@@ -47,6 +56,29 @@ class WebhookEvent(Base):
     event_id: Mapped[str] = mapped_column(String(128), unique=True, index=True)
     payload_hash: Mapped[str] = mapped_column(String(64))
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+
+class LedgerEntry(Base):
+    """One line in the demo's double-entry payment settlement journal."""
+
+    __tablename__ = "ledger_entries"
+    __table_args__ = (
+        UniqueConstraint("payment_id", "account_code", name="uq_ledger_payment_account"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    journal_id: Mapped[str] = mapped_column(String(36), index=True)
+    payment_id: Mapped[int] = mapped_column(
+        ForeignKey("payments.id", ondelete="RESTRICT"), index=True
+    )
+    account_code: Mapped[str] = mapped_column(String(64))
+    side: Mapped[str] = mapped_column(String(6))
+    amount_minor: Mapped[int] = mapped_column(Integer)
+    currency: Mapped[str] = mapped_column(String(3))
+    source_event_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )
 
 
 Base.metadata.create_all(bind=engine)
@@ -121,6 +153,107 @@ def verify_webhook_signature(body: bytes, signature: str) -> bool:
     return hmac.compare_digest(expected, supplied.lower())
 
 
+def post_payment_ledger(
+    db: Session,
+    payment: Payment,
+    source_event_id: str | None = None,
+) -> None:
+    """Stage a balanced two-line journal in the caller's transaction."""
+    existing = db.query(LedgerEntry).filter_by(payment_id=payment.id).first()
+    if existing is not None:
+        raise HTTPException(status_code=409, detail="Ledger journal already exists")
+
+    journal_id = str(uuid4())
+    db.add_all(
+        [
+            LedgerEntry(
+                journal_id=journal_id,
+                payment_id=payment.id,
+                account_code="processor_clearing",
+                side="debit",
+                amount_minor=payment.amount_minor,
+                currency=payment.currency,
+                source_event_id=source_event_id,
+            ),
+            LedgerEntry(
+                journal_id=journal_id,
+                payment_id=payment.id,
+                account_code="merchant_payable",
+                side="credit",
+                amount_minor=payment.amount_minor,
+                currency=payment.currency,
+                source_event_id=source_event_id,
+            ),
+        ]
+    )
+
+
+def build_reconciliation_report(db: Session) -> dict[str, object]:
+    """Compare payment states with ledger journals without modifying data."""
+    payments = db.query(Payment).order_by(Payment.id).all()
+    entries = db.query(LedgerEntry).order_by(LedgerEntry.id).all()
+    entries_by_payment: dict[int, list[LedgerEntry]] = {}
+    for entry in entries:
+        entries_by_payment.setdefault(entry.payment_id, []).append(entry)
+
+    findings: list[dict[str, object]] = []
+    for payment in payments:
+        payment_entries = entries_by_payment.get(payment.id, [])
+        if payment.status == PaymentStatus.paid.value and not payment_entries:
+            findings.append(
+                {"code": "paid_payment_missing_ledger", "payment_id": payment.id}
+            )
+            continue
+        if payment.status != PaymentStatus.paid.value and payment_entries:
+            findings.append(
+                {
+                    "code": "unpaid_payment_has_ledger",
+                    "payment_id": payment.id,
+                }
+            )
+            continue
+        if not payment_entries:
+            continue
+
+        expected_lines = {
+            ("processor_clearing", "debit"),
+            ("merchant_payable", "credit"),
+        }
+        actual_lines = {(entry.account_code, entry.side) for entry in payment_entries}
+        journal_ids = {entry.journal_id for entry in payment_entries}
+        if len(payment_entries) != 2 or actual_lines != expected_lines or len(journal_ids) != 1:
+            findings.append(
+                {"code": "invalid_ledger_journal_lines", "payment_id": payment.id}
+            )
+
+        debit_total = sum(
+            entry.amount_minor for entry in payment_entries if entry.side == "debit"
+        )
+        credit_total = sum(
+            entry.amount_minor for entry in payment_entries if entry.side == "credit"
+        )
+        if debit_total != credit_total:
+            findings.append(
+                {"code": "unbalanced_ledger_journal", "payment_id": payment.id}
+            )
+
+        if any(
+            entry.amount_minor != payment.amount_minor
+            or entry.currency != payment.currency
+            for entry in payment_entries
+        ):
+            findings.append(
+                {"code": "ledger_payment_amount_mismatch", "payment_id": payment.id}
+            )
+
+    return {
+        "status": "ok" if not findings else "issues_found",
+        "payments_checked": len(payments),
+        "journals_checked": len({entry.journal_id for entry in entries}),
+        "findings": findings,
+    }
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
@@ -168,9 +301,17 @@ def update_payment_status(
             detail=f"Invalid payment status transition: {payment.status} -> {payload.status.value}",
         )
     payment.status = payload.status.value
+    if payload.status == PaymentStatus.paid:
+        post_payment_ledger(db, payment)
     db.commit()
     db.refresh(payment)
     return payment
+
+
+@app.get("/ops/reconciliation")
+def reconcile_payments(db: Session = Depends(get_db)) -> dict[str, object]:
+    """Read-only check for payment/ledger consistency."""
+    return build_reconciliation_report(db)
 
 
 @app.post("/webhooks/payment-status")
@@ -212,6 +353,8 @@ async def receive_payment_webhook(
         )
 
     payment.status = payload.status.value
+    if payload.status == PaymentStatus.paid:
+        post_payment_ledger(db, payment, source_event_id=payload.event_id)
     db.add(WebhookEvent(event_id=payload.event_id, payload_hash=payload_hash))
     try:
         db.commit()
