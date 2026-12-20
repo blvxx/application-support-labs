@@ -189,7 +189,13 @@ def test_webhook_is_idempotent_for_same_event_and_payload():
         "event_id": "evt-1003",
     }
     reordered_body = json.dumps(reordered_payload, indent=2).encode()
-    _, reordered_headers = signed_headers(reordered_payload)
+    reordered_signature = hmac.new(
+        WEBHOOK_SECRET.encode(), reordered_body, hashlib.sha256
+    ).hexdigest()
+    reordered_headers = {
+        "Content-Type": "application/json",
+        "X-Signature": f"sha256={reordered_signature}",
+    }
     third = client.post(
         "/webhooks/payment-status",
         content=reordered_body,
