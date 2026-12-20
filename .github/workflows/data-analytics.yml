@@ -11,9 +11,13 @@ on:
       - ".github/workflows/data-analytics.yml"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   analytics-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       matrix:
         python-version: ["3.10", "3.12"]
