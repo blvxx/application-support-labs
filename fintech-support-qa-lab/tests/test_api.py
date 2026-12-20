@@ -8,7 +8,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.main import Base, WEBHOOK_SECRET, app, get_db
+from app.main import Base, LedgerEntry, Payment, WEBHOOK_SECRET, app, get_db
 
 TEST_ENGINE = create_engine(
     "sqlite://",
@@ -145,6 +145,72 @@ def test_valid_status_transition():
     assert updated.status_code == 200
     assert updated.json()["status"] == "paid"
 
+    with TestingSessionLocal() as db:
+        entries = (
+            db.query(LedgerEntry)
+            .filter_by(payment_id=payment_id)
+            .order_by(LedgerEntry.account_code)
+            .all()
+        )
+    assert len(entries) == 2
+    assert {(entry.account_code, entry.side) for entry in entries} == {
+        ("processor_clearing", "debit"),
+        ("merchant_payable", "credit"),
+    }
+    assert {entry.amount_minor for entry in entries} == {159900}
+    assert {entry.currency for entry in entries} == {"RUB"}
+    assert client.get("/ops/reconciliation").json()["status"] == "ok"
+
+
+def test_failed_payment_does_not_create_ledger_entries():
+    payment_id = create_payment("ORDER-FAILED-LEDGER")
+    updated = client.patch(f"/payments/{payment_id}/status", json={"status": "failed"})
+
+    assert updated.status_code == 200
+    with TestingSessionLocal() as db:
+        entries = db.query(LedgerEntry).filter_by(payment_id=payment_id).all()
+    assert entries == []
+    assert client.get("/ops/reconciliation").json()["status"] == "ok"
+
+
+def test_reconciliation_detects_paid_payment_without_ledger():
+    payment_id = create_payment("ORDER-MISSING-LEDGER")
+    with TestingSessionLocal() as db:
+        payment = db.get(Payment, payment_id)
+        payment.status = "paid"
+        db.commit()
+
+    report = client.get("/ops/reconciliation")
+    assert report.status_code == 200
+    assert report.json()["status"] == "issues_found"
+    assert {
+        "code": "paid_payment_missing_ledger",
+        "payment_id": payment_id,
+    } in report.json()["findings"]
+
+
+def test_reconciliation_detects_unbalanced_ledger():
+    payment_id = create_payment("ORDER-UNBALANCED-LEDGER")
+    updated = client.patch(f"/payments/{payment_id}/status", json={"status": "paid"})
+    assert updated.status_code == 200
+
+    with TestingSessionLocal() as db:
+        debit = db.query(LedgerEntry).filter_by(
+            payment_id=payment_id, side="debit"
+        ).one()
+        debit.amount_minor += 1
+        db.commit()
+
+    findings = client.get("/ops/reconciliation").json()["findings"]
+    assert {
+        "code": "unbalanced_ledger_journal",
+        "payment_id": payment_id,
+    } in findings
+    assert {
+        "code": "ledger_payment_amount_mismatch",
+        "payment_id": payment_id,
+    } in findings
+
 
 def test_terminal_status_cannot_be_changed():
     payment_id = create_payment("ORDER-1004")
@@ -161,6 +227,12 @@ def test_webhook_updates_payment_with_valid_signature():
     assert response.status_code == 200
     assert response.json()["duplicate"] is False
     assert client.get(f"/payments/{payment_id}").json()["status"] == "paid"
+
+    with TestingSessionLocal() as db:
+        entries = db.query(LedgerEntry).filter_by(payment_id=payment_id).all()
+    assert len(entries) == 2
+    assert {entry.source_event_id for entry in entries} == {"evt-1001"}
+    assert client.get("/ops/reconciliation").json()["status"] == "ok"
 
 
 def test_webhook_rejects_invalid_signature():
@@ -205,6 +277,9 @@ def test_webhook_is_idempotent_for_same_event_and_payload():
     assert first.status_code == 200
     assert second.status_code == 200
     assert second.json()["duplicate"] is True
+    with TestingSessionLocal() as db:
+        entries = db.query(LedgerEntry).filter_by(payment_id=payment_id).all()
+    assert len(entries) == 2
     assert third.status_code == 200
     assert third.json()["duplicate"] is True
 
