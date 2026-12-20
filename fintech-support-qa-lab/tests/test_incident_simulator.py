@@ -15,7 +15,8 @@ def test_incident_simulator_uses_isolated_database_and_reports_expected_findings
     output_file = tmp_path / "reports" / "incident-report.json"
     environment = os.environ.copy()
     # The simulator must override this value rather than connecting to it.
-    environment["DATABASE_URL"] = "sqlite:///must-not-be-used.db"
+    unused_database = tmp_path / "must-not-be-used.db"
+    environment["DATABASE_URL"] = f"sqlite:///{unused_database.as_posix()}"
 
     result = subprocess.run(
         [sys.executable, str(SIMULATOR), "--output", str(output_file)],
@@ -27,6 +28,7 @@ def test_incident_simulator_uses_isolated_database_and_reports_expected_findings
     )
 
     assert result.returncode == 0, result.stderr
+    assert not unused_database.exists()
     assert output_file.exists()
     report = json.loads(output_file.read_text(encoding="utf-8"))
 
