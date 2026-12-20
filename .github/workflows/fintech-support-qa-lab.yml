@@ -72,6 +72,11 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install read-only diagnostic CLI dependencies
+        run: pip install -r fintech-support-qa-lab/requirements.txt
       - name: Build and start Docker Compose stack
         run: docker compose -f fintech-support-qa-lab/docker-compose.yml up --build -d
       - name: Verify API health and payment persistence
@@ -103,4 +108,23 @@ jobs:
           test -n "$payment_id"
           fetched=$(curl --silent --show-error --fail "http://localhost:8000/payments/$payment_id")
           python -c 'import json,sys; data=json.load(sys.stdin); assert data["status"] == "pending"; assert data["customer_reference"] == "COMPOSE-SMOKE-001"' <<< "$fetched"
-          echo "Docker Compose API smoke test passed for payment $payment_id"
+
+          mkdir -p test-results
+          python fintech-support-qa-lab/scripts/support_diagnostics.py \
+            --base-url http://localhost:8000 \
+            --database-url "postgresql+psycopg://lab:lab_password@localhost:5432/fintech_lab" \
+            --iterations 5 \
+            --json-output test-results/fintech-support-diagnostics.json \
+            --markdown-output test-results/fintech-support-handover.md
+          python -c 'import json; d=json.load(open("test-results/fintech-support-diagnostics.json", encoding="utf-8")); assert d["api"]["checks"]["/health"]["iterations"] == 5; assert d["api"]["checks"]["/health"]["status"] == "healthy"; assert d["api"]["checks"]["/health/ready"]["status"] == "healthy"; assert d["api"]["checks"]["/ops/reconciliation"]["status"] == "healthy"; assert d["database"]["status"] == "available"; assert d["database"]["engine"] == "postgresql"'
+          echo "Docker Compose API, PostgreSQL and read-only diagnostics smoke test passed for payment $payment_id"
+      - name: Upload support diagnostic and handover reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fintech-support-diagnostic-handover
+          path: |
+            test-results/fintech-support-diagnostics.json
+            test-results/fintech-support-handover.md
+          if-no-files-found: warn
+          retention-days: 14
