@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Fintech Support QA Lab",
-    "description": "Smoke and negative scenarios for the demo payment API. Set baseUrl and webhook_secret collection variables before running.",
+    "description": "Smoke and negative scenarios for the demo payment API. Set baseUrl and webhook_secret collection variables before running. Includes a read-only payment/ledger reconciliation check.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -142,6 +142,30 @@
               "pm.test('Signed webhook accepted', function () {",
               "  pm.response.to.have.status(200);",
               "  pm.expect(pm.response.json().duplicate).to.eql(false);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reconciliation check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/ops/reconciliation"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Payment ledger is reconciled', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const report = pm.response.json();",
+              "  pm.expect(report.status).to.eql('ok');",
+              "  pm.expect(report.findings).to.be.an('array').that.is.empty;",
               "});"
             ]
           }
