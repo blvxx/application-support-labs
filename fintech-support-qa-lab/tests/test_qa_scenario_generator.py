@@ -31,7 +31,7 @@ def test_markdown_catalogue_includes_execution_boundaries():
     assert "Reject invalid webhook signature" in markdown
     assert "Verify idempotent retry burst" in markdown
     assert "no API calls were made" in markdown
-    assert "do not send these scenarios" in markdown
+    assert "Do not send these scenarios" in markdown
 
 
 def test_cli_generates_json_and_markdown_files(tmp_path):
