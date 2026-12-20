@@ -7,7 +7,7 @@ A local, synthetic payment API and webhook sandbox for support engineering, inte
 - `README.md` for setup and supported workflows.
 - `src/app/main.py` for API contracts, payment transitions and webhook behavior.
 - `tests/` for the expected API, integration and log-analysis behavior.
-- `docs/payment-lifecycle.md`, `docs/webhooks.md` and `docs/incident-runbook.md` for operational boundaries.
+- `docs/payment-lifecycle.md`, `docs/webhooks.md`, `docs/sql-investigation.md` and `docs/incident-runbook.md` for operational boundaries.
 - `.github/workflows/fintech-support-qa-lab.yml` for the checks that CI actually executes.
 
 ## Engineering rules
@@ -16,7 +16,10 @@ A local, synthetic payment API and webhook sandbox for support engineering, inte
 - Keep payment status transitions explicit. Terminal states must not silently transition to another state.
 - Verify webhook HMAC signatures over the exact raw request bytes.
 - Keep idempotency based on the validated event content and a unique event ID. A retry with the same logical payload must not apply a second state change; reusing an event ID for different values must be rejected.
-- Keep payment-state changes and webhook-event persistence in the same database transaction.
+- Keep payment-state changes, webhook-event persistence and any resulting ledger journal in the same database transaction.
+- When a payment becomes paid, create exactly two balanced ledger lines: debit `processor_clearing`, credit `merchant_payable`. Do not create settlement lines for failed payments.
+- Keep reconciliation read-only. Report discrepancies with stable finding codes; do not silently repair payment or ledger rows.
+- Treat the demo ledger as illustrative, not a complete accounting model. Do not claim real accounting, banking or regulatory correctness.
 - SQL investigation examples should be read-only. Do not introduce manual state-repair SQL as a normal recovery path.
 - Do not log secrets or raw authorization/signature material.
 - Keep SQLite tests isolated from PostgreSQL integration checks. Restore FastAPI dependency overrides and dispose test engines during cleanup.
