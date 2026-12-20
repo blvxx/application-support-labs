@@ -43,22 +43,26 @@
       "id": "fintech-support-qa",
       "directory": "fintech-support-qa-lab",
       "kind": "python-postgres",
-      "environment": "isolated child project; Python dependencies and optional PostgreSQL Docker service",
+      "environment": "isolated Python/FastAPI project with PostgreSQL CI and temporary SQLite incident simulation",
       "dependencies": [
         "fintech-support-qa-lab/requirements.txt",
         "fintech-support-qa-lab/docker-compose.yml"
       ],
       "validation": "automated",
       "test_commands": [
-        "python -m pytest -q fintech-support-qa-lab/tests"
+        "python -m pytest -q fintech-support-qa-lab/tests",
+        "python fintech-support-qa-lab/scripts/simulate_financial_incident.py"
       ],
       "workflows": [
         ".github/workflows/fintech-support-qa-lab.yml"
       ],
       "evidence": [
         "fintech-support-qa-lab/tests/test_api.py",
+        "fintech-support-qa-lab/tests/test_incident_simulator.py",
         "fintech-support-qa-lab/tests/test_log_analyzer.py",
-        "fintech-support-qa-lab/tests/test_postgres_integration.py"
+        "fintech-support-qa-lab/tests/test_postgres_integration.py",
+        "fintech-support-qa-lab/scripts/simulate_financial_incident.py",
+        "fintech-support-qa-lab/docs/financial-incident-simulation.md"
       ]
     },
     {
