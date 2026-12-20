@@ -200,7 +200,7 @@ try {
                 "Resolve-DnsName",
                 "Test-NetConnection"
             )) {
-                Remove-Item -Path ("Function:\\{0}" -f $functionName) -ErrorAction SilentlyContinue
+                Remove-Item -Path ("Function:\{0}" -f $functionName) -ErrorAction SilentlyContinue
             }
             Remove-Item -LiteralPath $output -Recurse -Force -ErrorAction SilentlyContinue
             $failureOutput = Join-Path $env:RUNNER_TEMP "helpdesk-targeted-failures"
