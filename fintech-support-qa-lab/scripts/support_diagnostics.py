@@ -230,7 +230,8 @@ def inspect_database_read_only(database_url: str, timeout: float = 3.0) -> dict:
             if not path.is_file():
                 return {"status": "unavailable", "error_type": "DatabaseFileNotFound"}
             uri = f"file:{quote(path.as_posix())}?mode=ro"
-            with sqlite3.connect(uri, uri=True, timeout=timeout) as connection:
+            connection = sqlite3.connect(uri, uri=True, timeout=timeout)
+            try:
                 connection.execute("PRAGMA query_only = ON")
                 connection.execute("SELECT 1").fetchone()
                 tables = {
@@ -244,6 +245,8 @@ def inspect_database_read_only(database_url: str, timeout: float = 3.0) -> dict:
                         counts[table] = int(
                             connection.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]
                         )
+            finally:
+                connection.close()
             return {"status": "available", "engine": "sqlite", "table_counts": counts}
 
         if not parsed.drivername.startswith("postgresql"):
