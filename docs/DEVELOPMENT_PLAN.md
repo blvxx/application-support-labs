@@ -1,6 +1,6 @@
 # Application Support Labs — development plan
 
-**Plan date:** 2026-12-18
+**Plan date:** 2026-12-20
 
 ## P0 — establish reliable project-level verification
 
@@ -35,3 +35,11 @@
 **Definition of done:** each runnable child has an isolated setup/test procedure, inventory evidence stays within its owning child, and every casebook labels synthetic evidence and operational boundaries.
 
 **Root verification boundary:** the root workflow validates the catalogue only. It does not replace the independently configured CI and manual review process for each child.
+
+## Verification snapshot — 20 December 2026
+
+All seven automated labs have a successful child workflow on current main `f4c2b95` or an unchanged child path on its immediately preceding commit. The evidence table in `docs/LAB-INVENTORY.md` records exact run IDs and SHAs.
+
+- L2 9 tests; Data Analytics 9 tests on Python 3.10/3.12; FinTech Support QA 15 tests + Compose smoke; Help Desk 3 Windows checks; Incident Operations 23 tests on Python 3.11/3.12; Production Simulator 5 tests; Support Engineering 6 tests.
+- JUnit artifacts were checked for zero failures and zero errors; the root inventory validator passed on current main.
+- Child workflow configurations now support manual dispatch where missing and have bounded job timeouts. Manual-review casebook/SQL labs remain manual and are not represented as automated suites.

@@ -20,18 +20,19 @@ Each workflow is path-scoped to its lab and runs only that lab's relevant checks
 
 ## Last successful child CI evidence
 
-The following are the most recent successful child runs verified during this review. Their SHAs identify the revision actually tested. A comparison against current `main` found no later changes inside the corresponding child directory or its owning workflow; this is code-path equivalence, not a claim that every workflow ran on the latest root commit. Incident Investigation is one of the seven automated labs, with two workflow entry points; it therefore has two rows in this evidence table.
+Evidence refreshed on 20 December 2026. Each link points to a successful workflow run and the SHA actually tested. Runs on `2fcb4fa` remain code-path equivalent at current main `f4c2b95` because the later commit changed only other labs' workflow files. Incident Investigation has two independently scoped CI entry points.
 
 | Lab / workflow entry point | Successful run | Tested SHA |
 |---|---|---|
-| Application Support L2 | [5 Dec 2026](https://github.com/blvxx/application-support-labs/actions/runs/47507971226) | `699c10ff` |
-| Data Analytics | [15 Dec 2026](https://github.com/blvxx/application-support-labs/actions/runs/49512834041) | `b07d4073` |
-| Fintech Support & QA | [24 Nov 2026](https://github.com/blvxx/application-support-labs/actions/runs/45372156347) | `f183cc2d` |
-| Help Desk Windows Diagnostics | [3 Dec 2026](https://github.com/blvxx/application-support-labs/actions/runs/47179421798) | `436fd446` |
-| Incident Investigation — log analyzer workflow | [24 Nov 2026](https://github.com/blvxx/application-support-labs/actions/runs/45372813738) | `22b75561` |
-| Incident Investigation — operations workflow | [28 Nov 2026](https://github.com/blvxx/application-support-labs/actions/runs/46150423733) | `07fd7aee` |
-| Production Incident Simulator | [24 Nov 2026](https://github.com/blvxx/application-support-labs/actions/runs/45414896197) | `ad54796a` |
-| Support Engineering Lab | [24 Nov 2026](https://github.com/blvxx/application-support-labs/actions/runs/45372156289) | `f183cc2d` |
+| Application Support L2 | [9 tests passed · 20 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50628638919) | `2fcb4fa7` |
+| Data Analytics | [9 tests passed on Python 3.10 and 3.12 · 20 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50629050621) | `f4c2b95d` |
+| Fintech Support & QA | [15 tests + PostgreSQL / Compose smoke passed · 20 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50628638961) | `2fcb4fa7` |
+| Help Desk Windows Diagnostics | [3 Windows checks passed · 20 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50628638879) | `2fcb4fa7` |
+| Incident Investigation — log analyzer workflow | [19 Dec 2026](https://github.com/blvxx/application-support-labs/actions/runs/50516849048) | `a83638f3` |
+| Incident Investigation — operations workflow | [23 tests passed on Python 3.11 and 3.12 · 20 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50628638892) | `2fcb4fa7` |
+| Production Incident Simulator | [5 tests passed · 20 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50629050600) | `f4c2b95d` |
+| Support Engineering Lab | [6 tests passed · 20 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50629050630) | `f4c2b95d` |
+| Root lab inventory validator | [Catalogue integrity passed · 20 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50629050606) | `f4c2b95d` |
 
 The root inventory workflow validates catalogue integrity only. It does not execute these child tests. Games Support Casebook and Support Operations Analytics remain manual-review labs and have no automated workflow claimed.
 

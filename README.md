@@ -191,4 +191,4 @@ This portfolio contains independent practice projects, synthetic incident data a
 
 ## Lab catalogue and CI boundaries
 
-See [the full lab inventory](docs/LAB-INVENTORY.md) and its machine-readable source (`lab-inventory.json`). The root inventory check validates the catalogue only; each runnable lab retains an independent environment and its own workflow.
+See [the full lab inventory](docs/LAB-INVENTORY.md) and its machine-readable source (`lab-inventory.json`). The inventory links current child CI evidence by exact run and tested SHA. The root inventory check validates the catalogue only; each runnable lab retains an independent environment and its own workflow.
