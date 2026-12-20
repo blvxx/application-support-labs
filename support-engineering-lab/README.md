@@ -79,6 +79,10 @@ The exact output depends on the input log. Findings include a rule ID, severity,
 - `docs/incident-playbooks.md` — command-level troubleshooting and verification steps.
 - `docs/incident-report-template.md` — reusable incident notes/handover.
 
+## Latest CI evidence — 20 December 2026
+
+[Support Engineering Lab CI passed](https://github.com/blvxx/application-support-labs/actions/runs/50655220942): 9 tests and 10 rule-fixture subtests passed. The workflow also generated and uploaded a JSON triage report from the committed synthetic system and Nginx logs. The [lab inventory integrity check](https://github.com/blvxx/application-support-labs/actions/runs/50655220863) passed as well.
+
 ## Quality checks
 
 GitHub Actions runs unit tests and publishes a JSON triage artifact. The workflow definition is not itself evidence of a passing run; check the linked Actions status for the latest result.
