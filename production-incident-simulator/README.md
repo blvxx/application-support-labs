@@ -44,6 +44,8 @@ Run tests:
 python -m unittest discover -s tests -v
 ~~~
 
+The offline suite covers inclusive correlation-window boundaries, timezone normalization, chronological ordering, the pool-exhaustion / upstream-connectivity / duplicate-event classifiers, unknown-pattern fallback, report fields and invalid-window rejection. The core correlation function validates its window even when called directly outside the CLI.
+
 ## Report contents
 
 - Alert metadata and service.
