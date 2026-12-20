@@ -10,7 +10,7 @@ The repository contains nine local labs: seven with independently scoped CI work
 |---|---|---|---|---|
 | Application Support L2 | application-support-l2-lab/ | Python standard library | python -m unittest discover -s application-support-l2-lab/tests -v | .github/workflows/application-support-l2-lab.yml |
 | Data Analytics | data-analytics/ | Isolated Python data project; install only data-analytics/requirements.txt | python -m pytest -q data-analytics/tests and run src/analysis.py | .github/workflows/data-analytics.yml |
-| Fintech Support & QA | fintech-support-qa-lab/ | Isolated Python/FastAPI project with optional PostgreSQL Docker service | python -m pytest -q fintech-support-qa-lab/tests; Docker Compose integration smoke | .github/workflows/fintech-support-qa-lab.yml |
+| Fintech Support & QA | fintech-support-qa-lab/ | Isolated Python/FastAPI project with PostgreSQL CI and temporary SQLite incident simulation | python -m pytest -q fintech-support-qa-lab/tests; python fintech-support-qa-lab/scripts/simulate_financial_incident.py; Docker Compose integration smoke | .github/workflows/fintech-support-qa-lab.yml |
 | Help Desk Operations | help-desk-operations-lab/ | Windows PowerShell diagnostics and static HTML simulator | PowerShell parsing/static checks and read-only diagnostic smoke | .github/workflows/help-desk-operations-lab.yml |
 | Incident Investigation | incident-lab/ | Python standard library; multiple script entry points | python -m unittest discover -s incident-lab/scripts -p 'test_*.py' -v | .github/workflows/incident-lab.yml, .github/workflows/incident-ops.yml |
 | Production Incident Simulator | production-incident-simulator/ | Python standard library | python -m unittest discover -s production-incident-simulator/tests -v | .github/workflows/production-incident-simulator.yml |
@@ -26,7 +26,7 @@ Evidence refreshed on 20 December 2026. Each link points to a successful workflo
 |---|---|---|
 | Application Support L2 | [9 tests passed · 20 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50628638919) | `2fcb4fa7` |
 | Data Analytics | [9 tests passed on Python 3.10 and 3.12 · 20 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50629050621) | `f4c2b95d` |
-| Fintech Support & QA | [15 tests + PostgreSQL / Compose smoke passed · 20 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50628638961) | `2fcb4fa7` |
+| Fintech Support & QA | [28 tests + PostgreSQL / Compose smoke + incident report artifact passed · 20 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50658855492) | `ee460b8` |
 | Help Desk Windows Diagnostics | [3 Windows checks passed · 20 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50628638879) | `2fcb4fa7` |
 | Incident Investigation — log analyzer workflow | [19 Dec 2026](https://github.com/blvxx/application-support-labs/actions/runs/50516849048) | `a83638f3` |
 | Incident Investigation — operations workflow | [23 tests passed on Python 3.11 and 3.12 · 20 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50628638892) | `2fcb4fa7` |
