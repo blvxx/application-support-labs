@@ -40,8 +40,8 @@ pytest -q
 
 ## CI evidence
 
-[Fintech Support QA Lab — successful GitHub Actions run](https://github.com/blvxx/application-support-labs/actions/runs/50657377303)  
-Verified revision: `6db4537` · **21 tests passed** against the PostgreSQL CI service. The Docker Compose build, readiness check, payment creation and persisted-payment readback smoke test also passed. Pytest reports one non-blocking upstream Starlette/AnyIO deprecation warning.
+[Fintech Support QA Lab — successful GitHub Actions run](https://github.com/blvxx/application-support-labs/actions/runs/50658029677)  
+Verified revision: `c6abaf8` · **24 tests passed** against the PostgreSQL CI service. The Docker Compose build, readiness check, payment creation and persisted-payment readback smoke test also passed. Pytest reports one non-blocking upstream Starlette/AnyIO deprecation warning.
 
 ## Analyze the synthetic logs
 
