@@ -46,6 +46,8 @@ jobs:
           cache-dependency-path: fintech-support-qa-lab/requirements.txt
       - run: pip install -r requirements.txt
       - run: mkdir -p test-results
+      - name: Run isolated financial incident simulation
+        run: python scripts/simulate_financial_incident.py --output test-results/financial-incident-simulation.json
       - name: Run Fintech support QA tests
         run: pytest -q --junitxml=test-results/fintech-support-qa-junit.xml
       - name: Upload Fintech support QA test report
@@ -54,6 +56,14 @@ jobs:
         with:
           name: fintech-support-qa-junit
           path: fintech-support-qa-lab/test-results/fintech-support-qa-junit.xml
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload financial incident simulation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fintech-financial-incident-simulation
+          path: fintech-support-qa-lab/test-results/financial-incident-simulation.json
           if-no-files-found: warn
           retention-days: 14
 
