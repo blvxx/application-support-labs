@@ -8,6 +8,8 @@ A practical sandbox for demonstrating API testing, SQL investigation, incident t
 
 - FastAPI service for a minimal payment lifecycle.
 - SQLAlchemy persistence; SQLite for local tests and PostgreSQL in Docker.
+- Balanced two-line demo settlement ledger, posted atomically with the paid transition.
+- Read-only payment/ledger reconciliation endpoint with machine-readable discrepancy findings.
 - Automated API tests with pytest and FastAPI TestClient.
 - HMAC-SHA256 webhook signature validation.
 - Idempotent webhook processing with event-ID uniqueness and canonical payload-hash conflict detection; harmless JSON whitespace/key-order differences do not create false conflicts.
@@ -63,7 +65,7 @@ The API is available at http://localhost:8000 and PostgreSQL is exposed on port 
 
 ## Postman collection
 
-Import `postman/fintech-support-qa-lab.postman_collection.json` into Postman. Set the collection variables `baseUrl` (default `http://localhost:8000`) and `webhook_secret` to the same value as the API `WEBHOOK_SECRET`. Run the requests in order: health check, create payment, retrieve payment, signed webhook, then the invalid-transition check. The webhook pre-request script calculates the HMAC-SHA256 signature and generates a fresh event ID for each run.
+Import `postman/fintech-support-qa-lab.postman_collection.json` into Postman. Set the collection variables `baseUrl` (default `http://localhost:8000`) and `webhook_secret` to the same value as the API `WEBHOOK_SECRET`. Run the requests in order: health check, create payment, retrieve payment, signed webhook, read-only reconciliation, then the invalid-transition check. The webhook pre-request script calculates the HMAC-SHA256 signature and generates a fresh event ID for each run.
 
 ## API overview
 
@@ -75,13 +77,14 @@ Import `postman/fintech-support-qa-lab.postman_collection.json` into Postman. Se
 | GET | `/payments/{payment_id}` | Retrieve payment |
 | PATCH | `/payments/{payment_id}/status` | Change payment status |
 | POST | `/webhooks/payment-status` | Receive signed, idempotent payment events |
+| GET | `/ops/reconciliation` | Read-only payment/ledger consistency report |
 
-Webhook details are documented in [docs/webhooks.md](docs/webhooks.md). SQL support queries are in [docs/sql-investigation.md](docs/sql-investigation.md), payment states are in [docs/payment-lifecycle.md](docs/payment-lifecycle.md), and incident diagnosis/recovery steps are in [docs/incident-runbook.md](docs/incident-runbook.md).
+Webhook details are documented in [docs/webhooks.md](docs/webhooks.md). Ledger semantics and reconciliation are covered in [docs/payment-lifecycle.md](docs/payment-lifecycle.md). Read-only SQL support queries are in [docs/sql-investigation.md](docs/sql-investigation.md), and incident diagnosis/recovery steps are in [docs/incident-runbook.md](docs/incident-runbook.md).
 
 ## Project structure
 
 ```
-src/app/       FastAPI application and persistence
+src/app/       FastAPI application, payment persistence and settlement ledger
 tests/         API, webhook and log analyzer tests
 docs/          Support and integration documentation
 samples/       Synthetic application logs
@@ -94,6 +97,8 @@ scripts/       Log analysis CLI
 - [x] Webhook HMAC signature validation
 - [x] Idempotent webhook processing, canonical payload hashing and event conflict detection
 - [x] Strict input validation for money amounts and normalized identifiers
+- [x] Atomic double-entry demo settlement journal for successful payments
+- [x] Read-only payment/ledger reconciliation and discrepancy detection
 - [x] SQL investigation playbook
 - [x] Synthetic incident logs and analysis CLI
 - [x] PostgreSQL API and signed-webhook integration test in CI
@@ -101,6 +106,12 @@ scripts/       Log analysis CLI
 - [x] Docker Compose build and API smoke test in CI
 - [ ] Local Docker Compose smoke test
 - [x] Postman collection with signed webhook request
+
+## Ledger and reconciliation scope
+
+The demo posts a balanced `processor_clearing` debit and `merchant_payable` credit when a payment becomes `paid`. Both lines are stored in the same transaction as the payment transition and, for webhook-driven changes, the webhook event. The reconciliation endpoint detects missing, unexpected, malformed, unbalanced or amount/currency-mismatched ledger lines. It never repairs records automatically.
+
+These postings are illustrative, not a complete accounting model. The reconciliation endpoint is unauthenticated in this local demo and must not be exposed as-is outside a controlled learning environment.
 
 ## Transparency
 
