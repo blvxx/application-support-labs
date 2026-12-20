@@ -10,7 +10,8 @@ A practical sandbox for demonstrating API testing, SQL investigation, incident t
 - SQLAlchemy persistence; SQLite for local tests and PostgreSQL in Docker.
 - Automated API tests with pytest and FastAPI TestClient.
 - HMAC-SHA256 webhook signature validation.
-- Idempotent webhook processing with event-ID uniqueness and payload-hash conflict detection.
+- Idempotent webhook processing with event-ID uniqueness and canonical payload-hash conflict detection; harmless JSON whitespace/key-order differences do not create false conflicts.
+- Strict minor-unit integer validation and normalized customer/event identifiers.
 - SQL investigation playbook with practical support queries.
 - Synthetic JSONL logs and a Python CLI for filtering by correlation ID or severity.
 - GitHub Actions CI for automated tests, including a live PostgreSQL API integration check and a Docker Compose build/start/health/payment smoke test.
@@ -34,6 +35,11 @@ Open Swagger UI at http://127.0.0.1:8000/docs.
 ```bash
 pytest -q
 ```
+
+## CI evidence
+
+[Fintech Support QA Lab — successful GitHub Actions run](https://github.com/blvxx/application-support-labs/actions/runs/50657377303)  
+Verified revision: `6db4537` · **21 tests passed** against the PostgreSQL CI service. The Docker Compose build, readiness check, payment creation and persisted-payment readback smoke test also passed. Pytest reports one non-blocking upstream Starlette/AnyIO deprecation warning.
 
 ## Analyze the synthetic logs
 
@@ -86,7 +92,8 @@ scripts/       Log analysis CLI
 
 - [x] Initial API and automated tests
 - [x] Webhook HMAC signature validation
-- [x] Idempotent webhook processing and event conflict detection
+- [x] Idempotent webhook processing, canonical payload hashing and event conflict detection
+- [x] Strict input validation for money amounts and normalized identifiers
 - [x] SQL investigation playbook
 - [x] Synthetic incident logs and analysis CLI
 - [x] PostgreSQL API and signed-webhook integration test in CI
