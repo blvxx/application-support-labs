@@ -48,6 +48,12 @@ jobs:
       - run: mkdir -p test-results
       - name: Run isolated financial incident simulation
         run: python scripts/simulate_financial_incident.py --output test-results/financial-incident-simulation.json
+      - name: Generate JSON QA scenario catalogue
+        run: python scripts/generate_qa_scenarios.py --format json --output test-results/qa-scenarios.json
+      - name: Generate Markdown QA scenario catalogue
+        run: python scripts/generate_qa_scenarios.py --format markdown --output test-results/qa-scenarios.md
+      - name: Run read-only support diagnostics on PostgreSQL test service
+        run: python scripts/support_diagnostics.py --database-url "$TEST_DATABASE_URL" --json-output test-results/support-diagnostics.json --markdown-output test-results/support-handover.md
       - name: Run Fintech support QA tests
         run: pytest -q --junitxml=test-results/fintech-support-qa-junit.xml
       - name: Upload Fintech support QA test report
@@ -64,6 +70,26 @@ jobs:
         with:
           name: fintech-financial-incident-simulation
           path: fintech-support-qa-lab/test-results/financial-incident-simulation.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload QA scenario catalogue
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fintech-qa-scenarios
+          path: |
+            fintech-support-qa-lab/test-results/qa-scenarios.json
+            fintech-support-qa-lab/test-results/qa-scenarios.md
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload support diagnostic and handover reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fintech-support-diagnostics
+          path: |
+            fintech-support-qa-lab/test-results/support-diagnostics.json
+            fintech-support-qa-lab/test-results/support-handover.md
           if-no-files-found: warn
           retention-days: 14
 
