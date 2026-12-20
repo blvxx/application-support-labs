@@ -9,10 +9,15 @@ on:
     paths:
       - "incident-lab/**"
       - ".github/workflows/incident-ops.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   incident-lab:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       matrix:
         python-version: ["3.11", "3.12"]

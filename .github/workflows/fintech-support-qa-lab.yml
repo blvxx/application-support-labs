@@ -9,10 +9,15 @@ on:
     paths:
       - "fintech-support-qa-lab/**"
       - ".github/workflows/fintech-support-qa-lab.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16
@@ -54,6 +59,7 @@ jobs:
 
   compose-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Build and start Docker Compose stack
