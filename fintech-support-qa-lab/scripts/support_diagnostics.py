@@ -23,7 +23,7 @@ MAX_LOG_EVENTS = 20_000
 MAX_RESPONSE_BYTES = 1_000_000
 MAX_ITERATIONS = 50
 SAFE_CORRELATION_ID = re.compile(r"^(?:corr|req|trace)-[A-Za-z0-9._:-]{1,72}$")
-SAFE_EVENT_NAME = re.compile(r"^[a-z][a-z0-9_-]{0,30}\\.[a-z][a-z0-9_.-]{0,45}$")
+SAFE_EVENT_NAME = re.compile(r"^[a-z][a-z0-9_-]{0,30}\.[a-z][a-z0-9_.-]{0,45}$")
 SAFE_LEVELS = {"DEBUG", "INFO", "WARNING", "WARN", "ERROR", "CRITICAL"}
 
 FINANCIAL_P1_CODES = {
