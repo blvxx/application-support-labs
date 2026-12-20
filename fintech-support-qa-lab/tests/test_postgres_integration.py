@@ -30,6 +30,7 @@ def test_payment_api_and_signed_webhook_use_postgres():
         finally:
             db.close()
 
+    previous_override = app.dependency_overrides.get(get_db)
     app.dependency_overrides[get_db] = override_get_db
     reference = f"PG-{uuid.uuid4().hex[:12]}"
     try:
@@ -63,21 +64,33 @@ def test_payment_api_and_signed_webhook_use_postgres():
             signature = hmac.new(
                 WEBHOOK_SECRET.encode(), body, hashlib.sha256
             ).hexdigest()
+            webhook_headers = {
+                "Content-Type": "application/json",
+                "X-Signature": f"sha256={signature}",
+            }
             webhook = client.post(
                 "/webhooks/payment-status",
                 content=body,
-                headers={
-                    "Content-Type": "application/json",
-                    "X-Signature": f"sha256={signature}",
-                },
+                headers=webhook_headers,
             )
             assert webhook.status_code == 200
             assert webhook.json()["duplicate"] is False
+
+            retry = client.post(
+                "/webhooks/payment-status",
+                content=body,
+                headers=webhook_headers,
+            )
+            assert retry.status_code == 200
+            assert retry.json()["duplicate"] is True
 
             updated = client.get(f"/payments/{payment_id}")
             assert updated.status_code == 200
             assert updated.json()["status"] == "paid"
     finally:
-        app.dependency_overrides.pop(get_db, None)
+        if previous_override is None:
+            app.dependency_overrides.pop(get_db, None)
+        else:
+            app.dependency_overrides[get_db] = previous_override
         Base.metadata.drop_all(bind=engine)
         engine.dispose()
