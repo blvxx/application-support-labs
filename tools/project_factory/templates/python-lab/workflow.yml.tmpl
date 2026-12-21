@@ -1,0 +1,38 @@
+name: Project {{SLUG}}
+
+on:
+  push:
+    paths:
+      - "{{SLUG}}/**"
+      - ".github/workflows/{{SLUG}}.yml"
+  pull_request:
+    paths:
+      - "{{SLUG}}/**"
+      - ".github/workflows/{{SLUG}}.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-{{SLUG}}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Unit tests and smoke check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        working-directory: {{SLUG}}
+        run: python -m unittest discover -s tests -v
+      - name: Run CLI smoke check
+        working-directory: {{SLUG}}
+        run: python src/app.py

@@ -1,0 +1,29 @@
+# AGENTS.md — {{TITLE}}
+
+## Project purpose
+{{DESCRIPTION}}
+
+## Isolation
+- Keep all source, tests, fixtures, documentation and dependencies inside `{{SLUG}}/`.
+- Do not install project dependencies at the repository root.
+- Keep this project independent from sibling labs.
+- Keep examples, logs, metrics and records synthetic.
+- Never commit credentials, secrets, customer information, production logs or local databases.
+- Make scripts read-only by default; document any intentional side effects and require explicit opt-in.
+
+## Engineering
+- Prefer the Python standard library until a third-party dependency is justified.
+- Keep application logic separate from CLI and presentation.
+- Add tests for normal behavior, invalid inputs and failure handling.
+- Keep commands in README.md reproducible from the repository root.
+- Update this file when architecture, data boundaries or validation commands change.
+
+## Verification
+Run:
+
+```bash
+python -m unittest discover -s {{SLUG}}/tests -v
+python {{SLUG}}/src/app.py
+```
+
+The project's own workflow is `.github/workflows/{{SLUG}}.yml`. Do not claim checks passed until the workflow has completed successfully.

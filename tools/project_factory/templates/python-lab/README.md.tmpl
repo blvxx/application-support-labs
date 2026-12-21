@@ -1,0 +1,29 @@
+# {{TITLE}}
+
+{{DESCRIPTION}}
+
+> This is an isolated practice project. Keep sample data synthetic; do not add real customer records, credentials or production logs.
+
+## Project structure
+
+- `src/app.py` — minimal application entry point.
+- `tests/test_app.py` — standard-library regression tests.
+- `AGENTS.md` — project-specific rules.
+- `.github/workflows/{{SLUG}}.yml` — path-scoped CI workflow.
+
+## Run locally
+
+From the repository root:
+
+```bash
+python -m unittest discover -s {{SLUG}}/tests -v
+python {{SLUG}}/src/app.py
+```
+
+No third-party packages are required. The child project has no shared root dependencies.
+
+## CI
+
+GitHub Actions runs on changes under `{{SLUG}}/**` and its own workflow file. It executes the unit tests and a CLI smoke check using Python 3.12.
+
+The CI workflow proves only these checks. It does not claim production deployment or real customer impact.

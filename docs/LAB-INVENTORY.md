@@ -6,7 +6,7 @@ The repository contains nine local projects, and every project has an independen
 
 ## Projects and labs with independent CI
 
-| Lab | Directory | Environment | Local validation | CI workflow(s) |
+| Lab | Directory | Environment | Local validation | CI workflow(s) | <!-- PROJECT_FACTORY_ROWS_START -->
 |---|---|---|---|---|
 | Application Support L2 | application-support-l2-lab/ | Python standard library | python -m unittest discover -s application-support-l2-lab/tests -v | .github/workflows/application-support-l2-lab.yml |
 | Data Analytics | data-analytics/ | Isolated Python data project; install only data-analytics/requirements.txt | python -m pytest -q data-analytics/tests and run src/analysis.py | .github/workflows/data-analytics.yml |
@@ -36,7 +36,7 @@ Evidence refreshed on 21 December 2026. Each link points to a successful workflo
 | Production Incident Simulator | 5 tests passed · 20 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50629050600 | f4c2b95d |
 | Support Engineering Lab | 6 tests passed · 20 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50629050630 | f4c2b95d |
 | Support Operations Analytics | PostgreSQL 16, 6 CSV reports / 25 rows, 4 validator tests and 0 data-quality failures · 21 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50722811527 | 1bff378 |
-| Root lab inventory validator | [Catalogue integrity passed · 21 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50722811550) | 1bff378 |
+| Root lab inventory validator | [Catalogue integrity passed · 21 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50722811550) | 1bff378 | <!-- PROJECT_FACTORY_ROWS_END -->
 
 The root inventory workflow validates catalogue integrity only. It does not execute child tests. Each project retains its own CI gate; documentation checks do not imply that a game server or support platform is running.
 
@@ -63,4 +63,4 @@ This check does not install dependencies, execute child test commands, start Doc
 - Preserve each project's own dependencies, test commands, data fixtures and CI boundaries.
 - CI success proves only the checks actually executed by that workflow; it does not establish production experience, real customer impact or service-level objectives.
 
-When adding or moving a project, update both the JSON manifest and this document, then run the root integrity check. Do not add a root-level environment that merges the child projects.
+When adding or moving a project, update both the JSON manifest and this document, then run the root integrity check. The [Project Factory](../tools/project_factory/README.md) can generate a standard-library Python lab and register both inventories in one operation. Do not add a root-level environment that merges the child projects.

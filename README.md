@@ -194,3 +194,14 @@ This portfolio contains independent practice projects, synthetic incident data a
 ## Lab catalogue and CI boundaries
 
 The repository contains nine projects, each with a path-scoped GitHub Actions workflow. See [the full lab inventory](docs/LAB-INVENTORY.md) and its machine-readable source (`lab-inventory.json`) for exact commands, evidence and tested SHAs. The root inventory check validates metadata only; each project retains its own environment and CI gate.
+
+
+## Project Factory
+
+Create a new isolated Python lab with a README, AGENTS.md, starter source/tests, a path-scoped CI workflow and automatic registration in the machine-readable and human-readable inventories.
+
+```powershell
+py tools/project_factory/create_project.py --slug api-health-lab --title "API Health Lab" --description "A synthetic API monitoring and troubleshooting practice project."
+```
+
+Preview first with `--dry-run`, then inspect the generated diff. See [Project Factory instructions](./tools/project_factory/README.md). The generator uses only Python's standard library and does not push commits.

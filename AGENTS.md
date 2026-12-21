@@ -17,6 +17,13 @@ Read root README.md and README.ru.md, then the README/docs inside the selected c
 - support-engineering-lab/: Linux support casebook, log triage scripts and tests.
 - support-operations-analytics/: SQL analysis of a synthetic support dataset.
 - docs/: cross-lab engineering map and delivery simulation.
+- tools/project_factory/: standard-library project generator and reusable Python lab template.
+
+## Project Factory
+- Use tools/project_factory/README.md when creating a new standard-library Python lab.
+- The generator must update the child folder, path-scoped workflow, lab-inventory.json and docs/LAB-INVENTORY.md together.
+- Keep PROJECT_FACTORY_ROWS_START / PROJECT_FACTORY_ROWS_END markers intact in the human-readable inventory.
+- Test factory changes with python -m unittest discover -s tools/project_factory/tests -v.
 
 ## Rules
 - Work within one child directory per task unless a cross-lab change is requested.

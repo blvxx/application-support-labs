@@ -23,6 +23,7 @@ on:
       - "support-engineering-lab/**"
       - "games-support-casebook/**"
       - "support-operations-analytics/**"
+      - "tools/project_factory/**"
   push:
     branches: [main]
     paths:
@@ -46,6 +47,7 @@ on:
       - "support-engineering-lab/**"
       - "games-support-casebook/**"
       - "support-operations-analytics/**"
+      - "tools/project_factory/**"
 
 permissions:
   contents: read

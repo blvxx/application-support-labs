@@ -106,3 +106,14 @@
 ---
 
 **Артём Калинин** · [GitHub](https://github.com/blvxx) · [Портфолио](https://blvxx.github.io/portfolio/) · [Telegram](https://t.me/blvlxx) · [Email](mailto:blvx8x@gmail.com)
+
+
+## Фабрика новых проектов
+
+Чтобы создать отдельную Python-лабораторию с README, AGENTS.md, начальными тестами, собственным GitHub Actions workflow и автоматической регистрацией в двух каталогах:
+
+```powershell
+py tools/project_factory/create_project.py --slug api-health-lab --title "API Health Lab" --description "A synthetic API monitoring and troubleshooting practice project."
+```
+
+Перед созданием можно добавить `--dry-run`. Фабрика не устанавливает общие зависимости и не отправляет коммиты автоматически. [Инструкция по Project Factory](./tools/project_factory/README.md).

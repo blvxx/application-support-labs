@@ -1,0 +1,17 @@
+"""Small, dependency-free entry point for {{TITLE}}."""
+
+PROJECT_TITLE = {{TITLE_PY}}
+
+
+def build_status_message() -> str:
+    """Return a deterministic smoke-check message."""
+    return f"{PROJECT_TITLE}: smoke check passed"
+
+
+def main() -> int:
+    print(build_status_message())
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
