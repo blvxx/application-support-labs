@@ -15,6 +15,7 @@ The repository contains nine local labs: eight with independently scoped CI work
 | Incident Investigation | incident-lab/ | Python standard library; multiple script entry points | python -m unittest discover -s incident-lab/scripts -p 'test_*.py' -v | .github/workflows/incident-lab.yml, .github/workflows/incident-ops.yml |
 | Production Incident Simulator | production-incident-simulator/ | Python standard library | python -m unittest discover -s production-incident-simulator/tests -v | .github/workflows/production-incident-simulator.yml |
 | Linux Support Engineering | support-engineering-lab/ | Python standard library | python -m unittest discover -s support-engineering-lab/tests -v | .github/workflows/support-engineering-lab.yml |
+| Support Operations Analytics | support-operations-analytics/ | PostgreSQL 16 with standard-library Python validation | Apply schema and seed, run SQL fixture gate and all six reports, validate CSV totals and run unit tests | .github/workflows/support-operations-analytics.yml |
 
 Each workflow is path-scoped to its lab and runs only that lab's relevant checks. Some workflows also create synthetic reports or run optional service integration checks; inspect the linked workflow for the exact gate.
 
