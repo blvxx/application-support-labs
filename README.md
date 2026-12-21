@@ -91,7 +91,7 @@ Evidence includes:
 
 [Open project](./support-operations-analytics/)
 
-SQL analysis of a synthetic SaaS support dataset.
+An automated PostgreSQL case study over synthetic SaaS support tickets. GitHub Actions runs all six SQL reports, checks ticket/SLA/backlog totals and data quality, tests the CSV validator, and uploads report artifacts.
 
 Topics:
 - Ticket volume and category trends.

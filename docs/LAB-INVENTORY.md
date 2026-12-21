@@ -2,7 +2,7 @@
 
 This document is the human-readable view of [lab-inventory.json](../lab-inventory.json). The JSON manifest is the machine-readable source used by [validate_lab_inventory.py](../scripts/validate_lab_inventory.py) and the [Lab inventory integrity workflow](../.github/workflows/lab-inventory.yml).
 
-The repository contains nine local labs: seven with independently scoped CI workflows and two that intentionally use manual review. This is an aggregator, not one deployable application. Do not install every dependency at the repository root or combine the child environments.
+The repository contains nine local labs: eight with independently scoped CI workflows and one that intentionally uses manual review. This is an aggregator, not one deployable application. Do not install every dependency at the repository root or combine the child environments.
 
 ## Runnable labs with independent CI
 
@@ -20,7 +20,7 @@ Each workflow is path-scoped to its lab and runs only that lab's relevant checks
 
 ## Last successful child CI evidence
 
-Evidence refreshed on 20 December 2026. Each link points to a successful workflow run and the SHA actually tested. Runs on `2fcb4fa` remain code-path equivalent at current main `f4c2b95` because the later commit changed only other labs' workflow files. Incident Investigation has two independently scoped CI entry points.
+Evidence refreshed on 21 December 2026. Each link points to a successful workflow run and the SHA actually tested. Runs on `2fcb4fa` remain code-path equivalent at current main `f4c2b95` because the later commit changed only other labs' workflow files. Incident Investigation has two independently scoped CI entry points.
 
 | Lab / workflow entry point | Successful run | Tested SHA |
 |---|---|---|
@@ -34,16 +34,15 @@ Evidence refreshed on 20 December 2026. Each link points to a successful workflo
 | Support Engineering Lab | [6 tests passed · 20 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50629050630) | `f4c2b95d` |
 | Root lab inventory validator | [Catalogue integrity passed · 21 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50719860631) | `cd01fb1` |
 
-The root inventory workflow validates catalogue integrity only. It does not execute these child tests. Games Support Casebook and Support Operations Analytics remain manual-review labs and have no automated workflow claimed.
+The root inventory workflow validates catalogue integrity only. It does not execute these child tests. Games Support Casebook remains the only manual-review lab.
 
 ## Labs that require manual review
 
 | Lab | Directory | Environment | Manual validation |
 |---|---|---|---|
 | Games Support Casebook | games-support-casebook/ | Documentation-only casebook; no runtime dependencies | Review case clarity, reproducible steps and privacy-safe examples in cases.md and priority-and-communication.md. |
-| Support Operations Analytics | support-operations-analytics/ | Independent PostgreSQL SQL case study; schema and seed are local to this lab | Run the documented psql schema/seed commands, then review the SQL analysis and data-quality checks. No automated workflow is currently claimed. |
 
-These are intentionally marked as manual-only in the manifest. A documentation casebook or SQL exercise should not be presented as an automated test suite.
+This documentation-only casebook is intentionally marked as manual-only in the manifest. A documentation casebook or SQL exercise should not be presented as an automated test suite.
 
 ## Root-level integrity check
 

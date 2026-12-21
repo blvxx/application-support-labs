@@ -310,7 +310,7 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.get("/health/ready")
+@app.get("/health/ready", responses={503: {"description": "Database unavailable"}})
 def readiness(db: Session = Depends(get_db)) -> dict[str, str]:
     """Check that the API can reach its configured database."""
     try:
@@ -329,7 +329,7 @@ def create_payment(payload: PaymentCreate, db: Session = Depends(get_db)) -> Pay
     return payment
 
 
-@app.get("/payments/{payment_id}", response_model=PaymentOut)
+@app.get("/payments/{payment_id}", response_model=PaymentOut, responses={404: {"description": "Payment not found"}})
 def get_payment(payment_id: int, db: Session = Depends(get_db)) -> Payment:
     payment = db.get(Payment, payment_id)
     if payment is None:
@@ -337,7 +337,14 @@ def get_payment(payment_id: int, db: Session = Depends(get_db)) -> Payment:
     return payment
 
 
-@app.patch("/payments/{payment_id}/status", response_model=PaymentOut)
+@app.patch(
+    "/payments/{payment_id}/status",
+    response_model=PaymentOut,
+    responses={
+        404: {"description": "Payment not found"},
+        409: {"description": "Invalid terminal status transition"},
+    },
+)
 def update_payment_status(
     payment_id: int,
     payload: PaymentStatusUpdate,
@@ -365,7 +372,14 @@ def reconcile_payments(db: Session = Depends(get_db)) -> dict[str, object]:
     return build_reconciliation_report(db)
 
 
-@app.post("/webhooks/payment-status")
+@app.post(
+    "/webhooks/payment-status",
+    responses={
+        401: {"description": "Invalid webhook signature"},
+        404: {"description": "Payment not found"},
+        409: {"description": "Webhook event or payment transition conflict"},
+    },
+)
 async def receive_payment_webhook(
     request: Request,
     x_signature: str = Header(default="", alias="X-Signature"),

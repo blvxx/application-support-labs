@@ -8,6 +8,7 @@ import hmac
 import http.client
 import ipaddress
 import json
+import math
 import os
 import sys
 import uuid
@@ -18,6 +19,7 @@ from typing import Callable
 from urllib.parse import urlsplit
 
 MAX_RESPONSE_BYTES = 512_000
+MAX_TIMEOUT_SECONDS = 30.0
 SNAPSHOT_FIELDS = (
     "payments_checked",
     "journals_checked",
@@ -75,7 +77,8 @@ def validate_base_url(value: str) -> tuple[str, int, str]:
     """Accept only a plain HTTP URL with a literal IPv4/IPv6 loopback address."""
     try:
         parsed = urlsplit(value)
-        port = parsed.port or 80
+        parsed_port = parsed.port
+        port = 80 if parsed_port is None else parsed_port
     except ValueError:
         raise ValueError("base URL has an invalid port") from None
 
@@ -225,8 +228,8 @@ def run_scenario_suite(
 ) -> dict:
     if not webhook_secret:
         raise ValueError("the local WEBHOOK_SECRET environment variable is required")
-    if timeout <= 0:
-        raise ValueError("timeout must be greater than zero")
+    if not math.isfinite(timeout) or not 0 < timeout <= MAX_TIMEOUT_SECONDS:
+        raise ValueError(f"timeout must be between 0 and {MAX_TIMEOUT_SECONDS:g} seconds")
 
     host, port, safe_base_url = validate_base_url(base_url)
     transport = requester or request_api

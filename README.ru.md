@@ -58,13 +58,13 @@
 
 [Открыть проект](./fintech-support-qa-lab/)
 
-Локальный FastAPI sandbox: health/readiness, PostgreSQL, HMAC webhook verification, idempotency, double-entry ledger и read-only сверка. Есть изолированный симулятор финансовых инцидентов, диагностический CLI с приоритизацией и L2 handover, генератор сценариев и локальный QA Runner для выполнения всех 12 проверок с контролем HTTP, состояния платежей, webhook idempotency и записей реестра. Также включены SQL playbook, Postman, анализ синтетических логов, Docker Compose и GitHub Actions artifacts.
+Локальный FastAPI sandbox: health/readiness, PostgreSQL, HMAC webhook verification, idempotency, double-entry ledger и read-only сверка. Есть изолированный симулятор финансовых инцидентов, диагностический CLI с приоритизацией и L2 handover, генератор сценариев и локальный QA Runner для выполнения всех 12 проверок с контролем HTTP, состояния платежей, webhook idempotency и записей реестра. Также включены SQL playbook, Postman, анализ синтетических логов, Docker Compose, OpenAPI contract tests, сетевые проверки Runner, Ruff и coverage-отчёт.
 
 ### 5. Support Operations Analytics
 
 [Открыть проект](./support-operations-analytics/)
 
-SQL-анализ синтетического набора обращений: объём тикетов, first-response и resolution SLA, backlog, возраст очереди, нагрузка и проверки качества данных.
+Автоматизированная PostgreSQL-лаборатория: шесть SQL-отчётов по ticket volume, first-response и resolution SLA, backlog, возрасту очереди и workload. GitHub Actions поднимает PostgreSQL, сверяет агрегаты и знаменатели метрик, проверяет качество данных и сохраняет CSV-отчёты.
 
 ### 6. Production Incident Simulator
 
@@ -97,7 +97,7 @@ SQL-анализ синтетического набора обращений: �
 
 ## Каталог лабораторий и проверок
 
-В репозитории девять локальных лабораторий: семь с отдельными CI workflow и две с ручной проверкой. [Каталог и границы проверок](./docs/LAB-INVENTORY.md) · [Машиночитаемый inventory](./lab-inventory.json). Корневая проверка контролирует только каталог и не объединяет зависимости отдельных проектов.
+В репозитории девять локальных лабораторий: восемь с отдельными CI workflow и одна с ручной проверкой. [Каталог и границы проверок](./docs/LAB-INVENTORY.md) · [Машиночитаемый inventory](./lab-inventory.json). Корневая проверка контролирует только каталог и не объединяет зависимости отдельных проектов.
 
 ## Прозрачность
 

@@ -1,0 +1,98 @@
+name: Support Operations Analytics
+
+on:
+  push:
+    paths:
+      - "support-operations-analytics/**"
+      - ".github/workflows/support-operations-analytics.yml"
+  pull_request:
+    paths:
+      - "support-operations-analytics/**"
+      - ".github/workflows/support-operations-analytics.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: support-operations-analytics-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  postgres-analytics:
+    name: PostgreSQL analytics and data-quality checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: support_analytics
+          POSTGRES_USER: lab
+          POSTGRES_PASSWORD: lab_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lab -d support_analytics"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGDATABASE: support_analytics
+      PGUSER: lab
+      PGPASSWORD: lab_password
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Wait for PostgreSQL
+        run: |
+          for attempt in $(seq 1 30); do
+            if pg_isready -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - name: Prepare disposable schema and synthetic fixture
+        working-directory: support-operations-analytics
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f sql/schema.sql
+          psql -X -v ON_ERROR_STOP=1 -f sql/seed.sql
+          psql -X -v ON_ERROR_STOP=1 -f sql/07_quality_gate.sql
+      - name: Execute every SQL analytics report
+        working-directory: support-operations-analytics
+        run: |
+          mkdir -p reports
+          for query in \
+            01_weekly_volume_backlog \
+            02_sla_performance \
+            03_agent_workload \
+            04_resolution_time_by_priority \
+            05_backlog_age \
+            06_data_quality
+          do
+            psql -X --csv -v ON_ERROR_STOP=1 \
+              -f "sql/${query}.sql" \
+              -o "reports/${query}.csv"
+          done
+      - name: Validate report totals, denominators and data quality
+        working-directory: support-operations-analytics
+        run: python scripts/validate_analytics_outputs.py --report-dir reports
+      - name: Run validator unit tests
+        working-directory: support-operations-analytics
+        run: python -m unittest discover -s tests -v
+      - name: Upload SQL analytics evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: support-operations-analytics-reports
+          path: |
+            support-operations-analytics/reports/*.csv
+          if-no-files-found: warn
+          retention-days: 14
