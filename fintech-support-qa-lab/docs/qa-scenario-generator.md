@@ -54,11 +54,19 @@ The unified runner now implements the 12 catalogue IDs and performs the requests
 
 Start the disposable local Compose stack, then run from this directory:
 
+PowerShell (Windows):
+
+```powershell
+docker compose up --build -d
+$env:WEBHOOK_SECRET = "local-demo-secret-change-me"
+python scripts/run_qa_scenarios.py --base-url http://127.0.0.1:8000 --allow-write --json-output reports/local-qa-runner.json --markdown-output reports/local-qa-runner.md
+```
+
+Bash:
+
 ```bash
 docker compose up --build -d
-
-# PowerShell: set the same local secret as the API container.
-$env:WEBHOOK_SECRET = "local-demo-secret-change-me"
+export WEBHOOK_SECRET=local-demo-secret-change-me
 python scripts/run_qa_scenarios.py --base-url http://127.0.0.1:8000 --allow-write --json-output reports/local-qa-runner.json --markdown-output reports/local-qa-runner.md
 ```
 
