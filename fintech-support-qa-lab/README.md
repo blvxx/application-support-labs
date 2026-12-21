@@ -43,8 +43,18 @@ pytest -q
 
 ## CI evidence
 
-[Fintech Support QA Lab — successful GitHub Actions run](https://github.com/blvxx/application-support-labs/actions/runs/50721782555)  
-Verified revision: `e603f42` · **76 tests passed**, with **89.17% total coverage** (CI minimum: 80%). The QA Runner itself is at 95% coverage. Ruff, PostgreSQL integration and Docker Compose smoke passed; the Compose job executed **12/12 scenarios** over local HTTP against PostgreSQL, including retry idempotency and ledger assertions. CI uploaded coverage, JUnit, scenario, incident-simulator and L2 handover artifacts. One non-blocking upstream Starlette/AnyIO deprecation warning remains.
+[Fintech Support QA Lab — successful GitHub Actions run](https://github.com/blvxx/application-support-labs/actions/runs/50722811517)  
+Verified revision: `1bff378` · **76 tests passed**, with **89.17% total coverage** (CI minimum: 80%). The QA Runner itself is at 95% coverage. Ruff, PostgreSQL integration and Docker Compose smoke passed; the Compose job executed **12/12 scenarios** over local HTTP against PostgreSQL, including retry idempotency and ledger assertions. CI uploaded coverage, JUnit, scenario, incident-simulator and L2 handover artifacts. One non-blocking upstream Starlette/AnyIO deprecation warning remains.
+
+## Client-facing audit pack
+
+The lab also includes materials for a scoped **API & Webhook Reliability Audit** service. These materials describe an engineering review of one integration flow in a staging/sandbox environment; they do not present this demo as a production payment product.
+
+- [Service offer (English)](docs/service-offer.en.md)
+- [Описание услуги (русский)](docs/service-offer.ru.md)
+- [Client demo walkthrough](docs/demo-walkthrough.md)
+- [Audit report template](docs/audit-report-template.md)
+- [Internal first-pilot readiness plan (Russian)](docs/commercial-readiness-plan.ru.md)
 
 ## Simulate a financial incident
 
