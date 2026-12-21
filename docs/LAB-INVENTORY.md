@@ -36,7 +36,7 @@ Evidence refreshed on 21 December 2026. Each link points to a successful workflo
 | Production Incident Simulator | 5 tests passed · 20 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50629050600 | f4c2b95d |
 | Support Engineering Lab | 6 tests passed · 20 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50629050630 | f4c2b95d |
 | Support Operations Analytics | PostgreSQL 16, 6 CSV reports / 25 rows, 4 validator tests and 0 data-quality failures · 21 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50721285457 | 7b4a557 |
-| Root lab inventory validator | Latest successful catalogue integrity run — https://github.com/blvxx/application-support-labs/actions/runs/50721782767 | e603f42 |
+| Root lab inventory validator | [Catalogue integrity passed · 21 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50722541396) | 314837f |
 
 The root inventory workflow validates catalogue integrity only. It does not execute child tests. Each project retains its own CI gate; documentation checks do not imply that a game server or support platform is running.
 

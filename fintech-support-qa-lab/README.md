@@ -43,8 +43,8 @@ pytest -q
 
 ## CI evidence
 
-[Fintech Support QA Lab — successful GitHub Actions run](https://github.com/blvxx/application-support-labs/actions/runs/50719860499)  
-Verified revision: `cd01fb1` · **52 tests passed** against the PostgreSQL CI service. Docker Compose smoke passed against the local API and PostgreSQL, including **12/12 executable QA scenarios** with persisted-state, webhook-idempotency and ledger assertions. CI uploaded the runner's JSON/Markdown evidence, JUnit, scenario catalogue, incident simulation and support handover artifacts. One non-blocking upstream Starlette/AnyIO deprecation warning remains.
+[Fintech Support QA Lab — successful GitHub Actions run](https://github.com/blvxx/application-support-labs/actions/runs/50721782555)  
+Verified revision: `e603f42` · **76 tests passed**, with **89.17% total coverage** (CI minimum: 80%). The QA Runner itself is at 95% coverage. Ruff, PostgreSQL integration and Docker Compose smoke passed; the Compose job executed **12/12 scenarios** over local HTTP against PostgreSQL, including retry idempotency and ledger assertions. CI uploaded coverage, JUnit, scenario, incident-simulator and L2 handover artifacts. One non-blocking upstream Starlette/AnyIO deprecation warning remains.
 
 ## Simulate a financial incident
 

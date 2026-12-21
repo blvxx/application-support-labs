@@ -56,3 +56,7 @@ python -m unittest discover -s games-support-casebook/tests -v
 The validator requires all six case IDs and checks seven required sections per case, owner/next-update fields in handovers, credential/privacy reminders, the README index and relative Markdown links. CI uploads a JSON quality report. This validates document structure; it does not replace editorial review of tone or a real company's policies. See [validation details](VALIDATION.md).
 
 A project-specific [AGENTS.md](AGENTS.md) records the content and privacy rules.
+
+## CI evidence
+
+[Successful Games Support Casebook validation](https://github.com/blvxx/application-support-labs/actions/runs/50722322758) · Tested revision: `be5da46`. The workflow validated all six cases, seven required sections per case, ten local Markdown links and three Markdown files. All seven validator unit tests passed, and the JSON quality report was uploaded as an artifact.

@@ -62,6 +62,8 @@ A dedicated GitHub Actions workflow provisions an isolated PostgreSQL 16 service
 
 [Metric dictionary](docs/metric-dictionary.md) explains the report grain, SLA denominators, backlog snapshot boundary and limits of agent workload interpretation.
 
+[Successful PostgreSQL CI run](https://github.com/blvxx/application-support-labs/actions/runs/50721285457) · Tested revision: `7b4a557`. PostgreSQL 16 loaded the synthetic fixture (4 agents, 20 tickets, 13 resolved, 18 first responses), executed all six SQL reports, reconciled 25 CSV rows and reported zero data-quality failures. All four Python validator tests passed; the six CSV reports were uploaded as a workflow artifact.
+
 ## Metric definitions
 - **First-response SLA met**: first response timestamp minus creation timestamp is within the priority target.
 - **Resolution SLA met**: resolved timestamp minus creation timestamp is within priority target.
