@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-KINDS = {"python", "python-data", "python-postgres", "powershell-html",
+KINDS = {"python", "python-api", "python-qa", "python-data", "python-postgres", "powershell-html",
          "python-operations", "documentation", "postgresql-sql"}
 VALIDATION_MODES = {"automated", "manual"}
 

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE_HTML}}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 3rem auto; max-width: 42rem; padding: 0 1rem; }
+    label { display: block; font-weight: 600; margin-top: 1rem; }
+    input, textarea, button { box-sizing: border-box; font: inherit; margin-top: .35rem; padding: .65rem; width: 100%; }
+    button { cursor: pointer; margin-top: 1.25rem; }
+    #status { min-height: 1.5rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Support request demo</h1>
+    <p>Local-only form used to practise browser testing.</p>
+    <form id="ticket-form">
+      <label for="email">Contact email</label>
+      <input id="email" name="email" type="email" autocomplete="off" required>
+      <label for="summary">Issue summary</label>
+      <textarea id="summary" name="summary" minlength="5" maxlength="120" required></textarea>
+      <button type="submit">Create local draft</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  <script>
+    document.querySelector("#ticket-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!form.reportValidity()) return;
+      document.querySelector("#status").textContent = "Draft created locally.";
+      form.reset();
+    });
+  </script>
+</body>
+</html>

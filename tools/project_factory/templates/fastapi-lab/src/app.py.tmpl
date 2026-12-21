@@ -1,0 +1,50 @@
+"""Small FastAPI support-ticket API for {{TITLE}}."""
+
+from typing import Literal
+
+from fastapi import FastAPI
+from pydantic import BaseModel, Field
+
+app = FastAPI(title={{TITLE_PY}}, version="0.1.0")
+
+
+class TicketInput(BaseModel):
+    summary: str = Field(min_length=5, max_length=120)
+    priority: Literal["low", "normal", "high"] = "normal"
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok", "service": "support-ticket-api"}
+
+
+@app.get("/tickets")
+def list_tickets() -> dict[str, list[dict[str, str]]]:
+    """Return a deterministic synthetic ticket list."""
+    return {
+        "items": [
+            {
+                "id": "INC-1001",
+                "summary": "VPN connection fails after password reset",
+                "priority": "high",
+                "status": "open",
+            },
+            {
+                "id": "INC-1002",
+                "summary": "Application dashboard loads slowly",
+                "priority": "normal",
+                "status": "investigating",
+            },
+        ]
+    }
+
+
+@app.post("/tickets", status_code=201)
+def create_ticket(ticket: TicketInput) -> dict[str, str]:
+    """Return an accepted demo response without writing to a database."""
+    return {
+        "id": "INC-DEMO",
+        "summary": ticket.summary,
+        "priority": ticket.priority,
+        "status": "accepted",
+    }

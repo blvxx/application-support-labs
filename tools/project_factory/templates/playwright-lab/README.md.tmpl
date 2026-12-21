@@ -1,0 +1,26 @@
+# {{TITLE}}
+
+{{DESCRIPTION}}
+
+> Browser tests run against a local static demo only. All sample content is synthetic; no external service or real user account is contacted.
+
+## Included
+
+- `src/index.html` — local support-request form used as the UI under test.
+- `tests/test_ui.py` — Playwright browser checks for the page and form behavior.
+- `requirements.txt` — pytest and pytest-playwright, isolated to this project.
+- `AGENTS.md` — browser-testing and data-safety rules.
+
+## Run locally
+
+From the repository root:
+
+```powershell
+py -m pip install -r {{SLUG}}/requirements.txt
+py -m playwright install chromium
+py -m pytest -q {{SLUG}}/tests
+```
+
+## CI
+
+The path-scoped workflow installs this project's dependencies, installs Chromium and runs the browser tests on Python 3.12. No browser or Python dependencies are added to the repository root.

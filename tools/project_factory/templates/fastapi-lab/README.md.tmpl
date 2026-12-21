@@ -1,0 +1,35 @@
+# {{TITLE}}
+
+{{DESCRIPTION}}
+
+> Isolated API practice project. All tickets and responses are synthetic. Do not add credentials, production endpoints or real customer data.
+
+## Included
+
+- `src/app.py` — FastAPI service with health and ticket endpoints.
+- `src/smoke_check.py` — local API smoke check through FastAPI TestClient.
+- `tests/test_app.py` — API behavior and validation tests.
+- `requirements.txt` — dependencies scoped to this child project.
+- `AGENTS.md` — project-specific engineering and privacy rules.
+
+## Run locally
+
+From the repository root:
+
+```powershell
+py -m pip install -r {{SLUG}}/requirements.txt
+py -m pytest -q {{SLUG}}/tests
+py {{SLUG}}/src/smoke_check.py
+```
+
+To run the service interactively:
+
+```powershell
+py -m uvicorn app:app --app-dir {{SLUG}}/src --reload
+```
+
+The service is a local demo. It does not connect to external systems or persist data.
+
+## CI
+
+The path-scoped workflow installs only this project's requirements, runs pytest and executes the API smoke check on Python 3.12. Root dependencies are not modified.

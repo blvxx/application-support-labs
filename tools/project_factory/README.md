@@ -1,64 +1,77 @@
 # Project Factory
 
-Create a new, isolated Python support/engineering lab from one versioned template. The factory generates a working project skeleton, a child-specific GitHub Actions workflow and both root inventory registrations.
+Create independent support and engineering labs from versioned templates. The factory generates a project skeleton, a child-specific GitHub Actions workflow and both root inventory registrations.
 
-It uses only Python's standard library. It does not install dependencies, create GitHub repositories, push commits or modify sibling projects.
+The generator itself uses only Python's standard library. Optional packages are installed only inside the generated child project. It does not create GitHub repositories, push commits or modify sibling projects.
 
-## Quick start
+## Choose a template
 
-Run from the repository root:
+| Template | Use it for | Generated checks |
+|---|---|---|
+| `python-lab` | Small scripts, diagnostics and standard-library exercises | unittest + executable smoke check |
+| `fastapi-lab` | REST API practice, request validation and API contracts | pytest + FastAPI TestClient smoke check |
+| `playwright-lab` | Browser UI automation against a local page | pytest + Playwright/Chromium |
 
-```powershell
-py tools/project_factory/create_project.py --slug api-health-lab --title "API Health Lab" --description "A synthetic API monitoring and troubleshooting practice project."
-```
-
-The command creates:
-
-- A top-level child folder with `README.md`, `AGENTS.md`, `src/app.py`, `tests/test_app.py` and `.gitignore`.
-- A path-scoped workflow at `.github/workflows/api-health-lab.yml`.
-- A machine-readable entry in `lab-inventory.json`.
-- A row in the marked section of `docs/LAB-INVENTORY.md`.
-
-The generated workflow runs on Python 3.12, installs no third-party packages and only runs when the new child folder or its workflow changes.
-
-## Safe preview and commands
-
-List templates:
+List the current templates:
 
 ```powershell
 py tools/project_factory/create_project.py --list-templates
 ```
 
-Preview without writing:
+## Create a project
+
+Preview first with `--dry-run`. The generator does not write files during a preview.
+
+### Standard Python project
 
 ```powershell
-py tools/project_factory/create_project.py --slug api-health-lab --title "API Health Lab" --description "A synthetic API monitoring and troubleshooting practice project." --dry-run
+py tools/project_factory/create_project.py --slug log-parser-lab --title "Log Parser Lab" --description "A synthetic application log parsing and troubleshooting exercise." --template python-lab --dry-run
 ```
 
-Create and verify:
+### FastAPI project
 
 ```powershell
-py -m unittest discover -s api-health-lab/tests -v
-py api-health-lab/src/app.py
-python -m unittest discover -s tests/lab_inventory -v
-python scripts/validate_lab_inventory.py
+py tools/project_factory/create_project.py --slug api-contract-lab --title "API Contract Lab" --description "A synthetic REST API for practicing request validation and contract tests." --template fastapi-lab --dry-run
 ```
 
-Review the generated diff, commit and push it to `main` using the usual Git workflow. The factory deliberately does not push automatically.
+### Playwright browser QA project
 
-## Supported template
+```powershell
+py tools/project_factory/create_project.py --slug browser-qa-lab --title "Browser QA Lab" --description "A local browser automation exercise with deterministic UI behavior." --template playwright-lab --dry-run
+```
 
-### `python-lab`
+Remove `--dry-run` to create the project. Every generated project includes:
 
-A standard-library Python project with:
-- A tiny executable smoke-check entry point.
-- Two starter unit tests.
-- Project-level engineering and privacy rules.
-- A README with reproducible commands.
-- A path-scoped CI workflow with read-only repository permissions.
-- Automatic JSON and Markdown inventory registration.
+- `README.md` and `AGENTS.md` with runnable instructions and boundaries.
+- Starter source, tests and a child-local dependency file when needed.
+- A path-scoped workflow under `.github/workflows/` with read-only repository permissions.
+- An entry in `lab-inventory.json` and a row in `docs/LAB-INVENTORY.md`.
 
-Templates live under `tools/project_factory/templates/`. Add a new template by adding its directory, declaring its files in `TEMPLATE_MAP`, and adding tests before exposing it in `SUPPORTED_TEMPLATES`.
+## Verify the generated project
+
+Use the exact commands printed in the generated inventory entry. Typical commands:
+
+```powershell
+# Standard library
+py -m unittest discover -s log-parser-lab/tests -v
+py log-parser-lab/src/app.py
+
+# FastAPI
+py -m pip install -r api-contract-lab/requirements.txt
+py -m pytest -q api-contract-lab/tests
+py api-contract-lab/src/smoke_check.py
+
+# Playwright
+py -m pip install -r browser-qa-lab/requirements.txt
+py -m playwright install chromium
+py -m pytest -q browser-qa-lab/tests
+
+# Root catalogue checks
+py -m unittest discover -s tests/lab_inventory -v
+py scripts/validate_lab_inventory.py
+```
+
+Review the generated diff, then commit and push it to `main` using the usual Git workflow. The factory deliberately does not push automatically.
 
 ## Safety and consistency rules
 
@@ -68,7 +81,8 @@ Templates live under `tools/project_factory/templates/`. Add a new template by a
 - Titles/descriptions are single-line and pipe-free to protect Markdown table structure.
 - The JSON inventory and human-readable inventory markers must both be valid before any write begins.
 - File updates are written atomically. If a write fails, newly created files are removed and existing inventory files are restored.
-- Dependencies remain inside the child project. The factory template does not modify root requirements.
+- Dependencies remain inside the child project. The factory never modifies root requirements.
+- Browser automation defaults to a local static page; API examples use deterministic in-memory responses.
 - All example data must be synthetic. Never include customer data, production logs, secrets or credentials.
 
-The factory's tests create temporary repository trees; they do not write test projects into this live repository.
+The factory tests use temporary repository trees; they do not write demonstration projects into this live repository. Each real project created later receives its own independent CI run.

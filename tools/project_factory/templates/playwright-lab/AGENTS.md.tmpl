@@ -1,0 +1,28 @@
+# AGENTS.md — {{TITLE}}
+
+## Purpose
+{{DESCRIPTION}}
+
+## Isolation and privacy
+- Keep page fixtures, tests, requirements and documentation inside `{{SLUG}}/`.
+- Install dependencies only from `{{SLUG}}/requirements.txt`.
+- Use local pages and synthetic values; do not test against real accounts or production systems by default.
+- Never store passwords, access tokens, customer records or private browser profiles.
+- Do not add tests that submit data to an external service.
+
+## Browser automation
+- Prefer accessible roles, labels and stable test IDs over brittle CSS selectors.
+- Assert visible user outcomes, not implementation details.
+- Keep tests independent and deterministic; reset state between test cases.
+- Capture screenshots or traces only when they help diagnose a failure; do not commit generated artifacts.
+
+## Verification
+From the repository root:
+
+```bash
+python -m pip install -r {{SLUG}}/requirements.txt
+python -m playwright install chromium
+python -m pytest -q {{SLUG}}/tests
+```
+
+The isolated workflow is `.github/workflows/{{SLUG}}.yml`. Do not claim checks passed until that workflow completes successfully.

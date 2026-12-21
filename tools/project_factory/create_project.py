@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Create an isolated Python lab and register it in the root inventory."""
+"""Create an isolated engineering lab and register it in the root inventory."""
 
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import os
 import re
@@ -15,15 +16,90 @@ from typing import Any
 SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 MARKER_START = "<!-- PROJECT_FACTORY_ROWS_START -->"
 MARKER_END = "<!-- PROJECT_FACTORY_ROWS_END -->"
-SUPPORTED_TEMPLATES = ("python-lab",)
 
-TEMPLATE_MAP = {
-    "README.md": "README.md.tmpl",
-    "AGENTS.md": "AGENTS.md.tmpl",
-    ".gitignore": "gitignore.tmpl",
-    "src/app.py": "src/app.py.tmpl",
-    "tests/test_app.py": "tests/test_app.py.tmpl",
+TEMPLATE_SPECS: dict[str, dict[str, Any]] = {
+    "python-lab": {
+        "kind": "python",
+        "environment": "isolated Python 3.12 standard-library project; no shared root dependencies",
+        "human_environment": "Python 3.12 standard library; isolated child project",
+        "dependencies": [],
+        "test_commands": [
+            "python -m unittest discover -s {slug}/tests -v",
+            "python {slug}/src/app.py",
+        ],
+        "human_validation": "python -m unittest discover -s {slug}/tests -v",
+        "evidence": [
+            "{slug}/README.md",
+            "{slug}/AGENTS.md",
+            "{slug}/src/app.py",
+            "{slug}/tests/test_app.py",
+        ],
+        "files": {
+            "README.md": "README.md.tmpl",
+            "AGENTS.md": "AGENTS.md.tmpl",
+            ".gitignore": "gitignore.tmpl",
+            "src/app.py": "src/app.py.tmpl",
+            "tests/test_app.py": "tests/test_app.py.tmpl",
+        },
+    },
+    "fastapi-lab": {
+        "kind": "python-api",
+        "environment": "isolated Python 3.12 FastAPI project; install only {slug}/requirements.txt",
+        "human_environment": "FastAPI + pytest; dependencies isolated in requirements.txt",
+        "dependencies": ["{slug}/requirements.txt"],
+        "test_commands": [
+            "python -m pip install -r {slug}/requirements.txt",
+            "python -m pytest -q {slug}/tests",
+            "python {slug}/src/smoke_check.py",
+        ],
+        "human_validation": "install child requirements, run pytest and the API smoke check",
+        "evidence": [
+            "{slug}/README.md",
+            "{slug}/AGENTS.md",
+            "{slug}/requirements.txt",
+            "{slug}/src/app.py",
+            "{slug}/src/smoke_check.py",
+            "{slug}/tests/test_app.py",
+        ],
+        "files": {
+            "README.md": "README.md.tmpl",
+            "AGENTS.md": "AGENTS.md.tmpl",
+            ".gitignore": "gitignore.tmpl",
+            "requirements.txt": "requirements.txt.tmpl",
+            "src/app.py": "src/app.py.tmpl",
+            "src/smoke_check.py": "src/smoke_check.py.tmpl",
+            "tests/test_app.py": "tests/test_app.py.tmpl",
+        },
+    },
+    "playwright-lab": {
+        "kind": "python-qa",
+        "environment": "isolated Python 3.12 browser QA project; install pytest-playwright and Chromium only in the child environment",
+        "human_environment": "pytest + Playwright/Chromium; dependencies isolated in requirements.txt",
+        "dependencies": ["{slug}/requirements.txt"],
+        "test_commands": [
+            "python -m pip install -r {slug}/requirements.txt",
+            "python -m playwright install chromium",
+            "python -m pytest -q {slug}/tests",
+        ],
+        "human_validation": "install child requirements, install Chromium and run pytest",
+        "evidence": [
+            "{slug}/README.md",
+            "{slug}/AGENTS.md",
+            "{slug}/requirements.txt",
+            "{slug}/src/index.html",
+            "{slug}/tests/test_ui.py",
+        ],
+        "files": {
+            "README.md": "README.md.tmpl",
+            "AGENTS.md": "AGENTS.md.tmpl",
+            ".gitignore": "gitignore.tmpl",
+            "requirements.txt": "requirements.txt.tmpl",
+            "src/index.html": "src/index.html.tmpl",
+            "tests/test_ui.py": "tests/test_ui.py.tmpl",
+        },
+    },
 }
+SUPPORTED_TEMPLATES = tuple(TEMPLATE_SPECS)
 
 
 class FactoryError(ValueError):
@@ -66,7 +142,7 @@ def validate_project_inputs(slug: str, title: str, description: str, template: s
         raise FactoryError(
             "slug must be a lowercase hyphenated name, for example api-health-lab"
         )
-    if template not in SUPPORTED_TEMPLATES:
+    if template not in TEMPLATE_SPECS:
         raise FactoryError(
             f"unsupported template {template!r}; available: {', '.join(SUPPORTED_TEMPLATES)}"
         )
@@ -117,26 +193,20 @@ def _render(content: str, replacements: dict[str, str]) -> str:
     return content
 
 
-def build_lab_entry(slug: str) -> dict[str, Any]:
+def build_lab_entry(slug: str, template: str = "python-lab") -> dict[str, Any]:
+    """Build the machine-readable inventory entry from template metadata."""
+    spec = TEMPLATE_SPECS[template]
     workflow = f".github/workflows/{slug}.yml"
     return {
         "id": slug,
         "directory": slug,
-        "kind": "python",
-        "environment": "isolated Python 3.12 standard-library project; no shared root dependencies",
-        "dependencies": [],
+        "kind": spec["kind"],
+        "environment": spec["environment"].format(slug=slug),
+        "dependencies": [value.format(slug=slug) for value in spec["dependencies"]],
         "validation": "automated",
-        "test_commands": [
-            f"python -m unittest discover -s {slug}/tests -v",
-            f"python {slug}/src/app.py",
-        ],
+        "test_commands": [value.format(slug=slug) for value in spec["test_commands"]],
         "workflows": [workflow],
-        "evidence": [
-            f"{slug}/README.md",
-            f"{slug}/AGENTS.md",
-            f"{slug}/src/app.py",
-            f"{slug}/tests/test_app.py",
-        ],
+        "evidence": [value.format(slug=slug) for value in spec["evidence"]],
     }
 
 
@@ -167,7 +237,7 @@ def _update_inventory(root: Path, entry: dict[str, Any]) -> str:
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
 
 
-def _update_human_inventory(root: Path, entry: dict[str, Any], title: str) -> str:
+def _update_human_inventory(root: Path, entry: dict[str, Any], title: str, template: str) -> str:
     path = root / "docs" / "LAB-INVENTORY.md"
     try:
         content = path.read_text(encoding="utf-8")
@@ -185,10 +255,11 @@ def _update_human_inventory(root: Path, entry: dict[str, Any], title: str) -> st
     if rows.strip() and entry["directory"] in rows:
         raise FactoryError(f"lab is already listed in the human-readable inventory: {entry['directory']}")
 
+    spec = TEMPLATE_SPECS[template]
     workflow = entry["workflows"][0]
-    command = entry["test_commands"][0]
+    command = spec["human_validation"].format(slug=entry["directory"])
     row = (
-        f"| {title} | {entry['directory']}/ | Python 3.12 standard library; isolated child project | "
+        f"| {title} | {entry['directory']}/ | {spec['human_environment']} | "
         f"{command} | {workflow} |"
     )
     updated_rows = rows.rstrip()
@@ -204,15 +275,18 @@ def build_project_files(
     template: str = "python-lab",
 ) -> dict[str, str]:
     """Render the project tree and its path-scoped GitHub Actions workflow."""
+    if template not in TEMPLATE_SPECS:
+        raise FactoryError(f"unsupported template {template!r}")
     template_root = Path(__file__).resolve().parent / "templates" / template
     replacements = {
         "SLUG": slug,
         "TITLE": title,
+        "TITLE_HTML": html.escape(title, quote=True),
         "TITLE_PY": json.dumps(title, ensure_ascii=False),
         "DESCRIPTION": description,
     }
     files: dict[str, str] = {}
-    for destination, source in TEMPLATE_MAP.items():
+    for destination, source in TEMPLATE_SPECS[template]["files"].items():
         rendered = _render(_load_template(template_root, source), replacements)
         files[f"{slug}/{destination}"] = rendered
 
@@ -296,7 +370,7 @@ def create_project(
         raise FactoryError("repository root is missing docs/LAB-INVENTORY.md")
 
     slug, title, description = validate_project_inputs(slug, title, description, template)
-    entry = build_lab_entry(slug)
+    entry = build_lab_entry(slug, template)
     new_files = build_project_files(root, slug, title, description, template)
 
     project_directory = _safe_target(root, slug)
@@ -310,7 +384,7 @@ def create_project(
             raise FactoryError(f"refusing to overwrite existing file: {relative}")
 
     inventory_content = _update_inventory(root, entry)
-    human_inventory_content = _update_human_inventory(root, entry, title)
+    human_inventory_content = _update_human_inventory(root, entry, title, template)
     planned_files = dict(new_files)
     planned_files["lab-inventory.json"] = inventory_content
     planned_files["docs/LAB-INVENTORY.md"] = human_inventory_content

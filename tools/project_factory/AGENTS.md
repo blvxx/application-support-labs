@@ -1,10 +1,10 @@
 # AGENTS.md — Project Factory
 
 ## Purpose
-Maintain the standard-library project generator that creates independent child labs and registers them in the root catalogue.
+Maintain the project generator that creates independent engineering labs and registers them in the root catalogue.
 
 ## Contracts
-- Keep the first template dependency-free and isolated.
+- Keep the generator dependency-free; optional packages belong only to generated child projects.
 - The root inventory schema remains version 1 unless a deliberate migration updates the validator, tests and documentation together.
 - Every generated automated lab must contain a workflow under .github/workflows with a path filter naming its child directory.
 - Every generated lab must be registered in lab-inventory.json and docs/LAB-INVENTORY.md.
@@ -17,9 +17,11 @@ Maintain the standard-library project generator that creates independent child l
 - Never add root-level dependencies for a generated child project.
 
 ## Template changes
-- Keep placeholder names explicit: SLUG, TITLE, TITLE_PY and DESCRIPTION.
-- Each template needs a generated-project smoke test and a path-scoped CI workflow.
+- Keep template metadata, generated files, inventory kind, dependencies, commands and evidence together in TEMPLATE_SPECS.
+- Every template needs project-specific tests, a matching path-scoped workflow and explicit local verification commands.
 - Add regression tests before adding a template to SUPPORTED_TEMPLATES.
+- Update scripts/validate_lab_inventory.py when a new inventory kind is introduced.
+- Keep API and browser fixtures local and deterministic. Do not call production systems.
 - Do not place real secrets, production endpoints, private customer data or real operational logs in template files.
 
 ## Verification
@@ -27,6 +29,8 @@ From the repository root:
 
 ```bash
 python -m unittest discover -s tools/project_factory/tests -v
+python -m unittest discover -s tests/lab_inventory -v
+python scripts/validate_lab_inventory.py
 ```
 
-The workflow .github/workflows/project-factory.yml runs the same suite. Root inventory validation remains a separate check.
+The Project Factory workflow runs the generator suite. Root inventory validation remains a separate check.

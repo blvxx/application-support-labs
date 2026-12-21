@@ -63,4 +63,4 @@ This check does not install dependencies, execute child test commands, start Doc
 - Preserve each project's own dependencies, test commands, data fixtures and CI boundaries.
 - CI success proves only the checks actually executed by that workflow; it does not establish production experience, real customer impact or service-level objectives.
 
-When adding or moving a project, update both the JSON manifest and this document, then run the root integrity check. The [Project Factory](../tools/project_factory/README.md) can generate a standard-library Python lab and register both inventories in one operation. Do not add a root-level environment that merges the child projects.
+When adding or moving a project, update both the JSON manifest and this document, then run the root integrity check. The [Project Factory](../tools/project_factory/README.md) can generate a standard-library Python, FastAPI or Playwright lab and register both inventories in one operation. Do not add a root-level environment that merges the child projects.

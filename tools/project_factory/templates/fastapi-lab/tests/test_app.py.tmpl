@@ -1,0 +1,45 @@
+"""API contract and behavior tests for {{TITLE}}."""
+
+from pathlib import Path
+import sys
+
+from fastapi.testclient import TestClient
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from app import app  # noqa: E402
+
+
+client = TestClient(app)
+
+
+def test_health_endpoint_returns_ok() -> None:
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "service": "support-ticket-api"}
+
+
+def test_ticket_list_contains_only_synthetic_examples() -> None:
+    response = client.get("/tickets")
+    assert response.status_code == 200
+    payload = response.json()
+    assert len(payload["items"]) == 2
+    assert all(item["id"].startswith("INC-") for item in payload["items"])
+
+
+def test_create_ticket_returns_accepted_demo_response() -> None:
+    response = client.post(
+        "/tickets",
+        json={"summary": "Cannot connect to VPN", "priority": "high"},
+    )
+    assert response.status_code == 201
+    assert response.json() == {
+        "id": "INC-DEMO",
+        "summary": "Cannot connect to VPN",
+        "priority": "high",
+        "status": "accepted",
+    }
+
+
+def test_create_ticket_rejects_invalid_summary() -> None:
+    response = client.post("/tickets", json={"summary": "VPN", "priority": "normal"})
+    assert response.status_code == 422

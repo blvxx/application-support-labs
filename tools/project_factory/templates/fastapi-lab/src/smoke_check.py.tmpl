@@ -1,0 +1,23 @@
+"""Run a deterministic in-process API smoke check."""
+
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from fastapi.testclient import TestClient  # noqa: E402
+from app import app  # noqa: E402
+
+
+def main() -> int:
+    with TestClient(app) as client:
+        response = client.get("/health")
+    if response.status_code != 200 or response.json().get("status") != "ok":
+        print("API smoke check failed")
+        return 1
+    print("API smoke check passed")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

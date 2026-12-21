@@ -201,6 +201,82 @@ class ProjectFactoryTests(unittest.TestCase):
         with self.assertRaisesRegex(FactoryError, "unsupported template"):
             self.create(template="unknown-template")
 
+
+    def test_fastapi_template_registers_child_dependencies_and_api_checks(self) -> None:
+        result = self.create(
+            slug="fastapi-ticket-lab",
+            title="FastAPI Ticket Lab",
+            description="A synthetic FastAPI ticket service and API test project.",
+            template="fastapi-lab",
+        )
+
+        project = self.root / "fastapi-ticket-lab"
+        self.assertEqual(result["template"], "fastapi-lab")
+        self.assertTrue((project / "requirements.txt").is_file())
+        self.assertTrue((project / "src" / "app.py").is_file())
+        self.assertTrue((project / "src" / "smoke_check.py").is_file())
+        self.assertTrue((project / "tests" / "test_app.py").is_file())
+
+        workflow = (self.root / ".github" / "workflows" / "fastapi-ticket-lab.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("fastapi-ticket-lab/**", workflow)
+        self.assertIn("pip install -r requirements.txt", workflow)
+        self.assertIn("python src/smoke_check.py", workflow)
+        self.assertIn("contents: read", workflow)
+
+        payload = json.loads((self.root / "lab-inventory.json").read_text(encoding="utf-8"))
+        entry = payload["labs"][0]
+        self.assertEqual(entry["kind"], "python-api")
+        self.assertEqual(entry["dependencies"], ["fastapi-ticket-lab/requirements.txt"])
+        self.assertIn("fastapi-ticket-lab/tests", " ".join(entry["test_commands"]))
+        self.assertEqual(validate_inventory(self.root, self.root / "lab-inventory.json"), [])
+
+        document = (self.root / "docs" / "LAB-INVENTORY.md").read_text(encoding="utf-8")
+        self.assertIn("FastAPI + pytest", document)
+
+    def test_playwright_template_registers_browser_dependencies_and_checks(self) -> None:
+        result = self.create(
+            slug="browser-qa-lab",
+            title="Browser & QA Lab",
+            description="A local browser automation practice project using Playwright.",
+            template="playwright-lab",
+        )
+
+        project = self.root / "browser-qa-lab"
+        self.assertEqual(result["template"], "playwright-lab")
+        self.assertTrue((project / "requirements.txt").is_file())
+        self.assertTrue((project / "src" / "index.html").is_file())
+        self.assertTrue((project / "tests" / "test_ui.py").is_file())
+        page_html = (project / "src" / "index.html").read_text(encoding="utf-8")
+        ui_tests = (project / "tests" / "test_ui.py").read_text(encoding="utf-8")
+        self.assertIn("<title>Browser &amp; QA Lab</title>", page_html)
+        self.assertIn('to_have_title("Browser & QA Lab")', ui_tests)
+
+        workflow = (self.root / ".github" / "workflows" / "browser-qa-lab.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("browser-qa-lab/**", workflow)
+        self.assertIn("playwright install --with-deps chromium", workflow)
+        self.assertIn("python -m pytest -q tests", workflow)
+        self.assertIn("contents: read", workflow)
+
+        payload = json.loads((self.root / "lab-inventory.json").read_text(encoding="utf-8"))
+        entry = payload["labs"][0]
+        self.assertEqual(entry["kind"], "python-qa")
+        self.assertEqual(entry["dependencies"], ["browser-qa-lab/requirements.txt"])
+        self.assertIn("playwright install chromium", " ".join(entry["test_commands"]))
+        self.assertEqual(validate_inventory(self.root, self.root / "lab-inventory.json"), [])
+
+        document = (self.root / "docs" / "LAB-INVENTORY.md").read_text(encoding="utf-8")
+        self.assertIn("Playwright/Chromium", document)
+
+    def test_template_registry_exposes_all_supported_project_types(self) -> None:
+        self.assertEqual(
+            factory_module.SUPPORTED_TEMPLATES,
+            ("python-lab", "fastapi-lab", "playwright-lab"),
+        )
+
     def test_cli_dry_run_and_template_listing(self) -> None:
         self.assertEqual(main(["--list-templates"]), 0)
         result = main([

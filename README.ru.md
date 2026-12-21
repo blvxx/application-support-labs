@@ -110,10 +110,11 @@
 
 ## Фабрика новых проектов
 
-Чтобы создать отдельную Python-лабораторию с README, AGENTS.md, начальными тестами, собственным GitHub Actions workflow и автоматической регистрацией в двух каталогах:
+Фабрика поддерживает три типа лабораторий: стандартный Python, FastAPI API и браузерную автоматизацию Playwright. Она создаёт исходный код, тесты, отдельный GitHub Actions workflow и регистрирует проект в двух каталогах.
 
 ```powershell
-py tools/project_factory/create_project.py --slug api-health-lab --title "API Health Lab" --description "A synthetic API monitoring and troubleshooting practice project."
+py tools/project_factory/create_project.py --list-templates
+py tools/project_factory/create_project.py --slug api-contract-lab --title "API Contract Lab" --description "A synthetic REST API for practicing request validation and contract tests." --template fastapi-lab --dry-run
 ```
 
-Перед созданием можно добавить `--dry-run`. Фабрика не устанавливает общие зависимости и не отправляет коммиты автоматически. [Инструкция по Project Factory](./tools/project_factory/README.md).
+Сначала используй `--dry-run`, затем создай проект и проверь diff. Зависимости устанавливаются только внутри папки проекта; фабрика не отправляет коммиты автоматически. [Инструкция по Project Factory](./tools/project_factory/README.md).

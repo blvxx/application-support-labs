@@ -1,0 +1,29 @@
+# AGENTS.md — {{TITLE}}
+
+## Purpose
+{{DESCRIPTION}}
+
+## Isolation and safety
+- Keep source, tests, fixtures, requirements and documentation inside `{{SLUG}}/`.
+- Install dependencies only from `{{SLUG}}/requirements.txt`; never add them to the repository root.
+- Use synthetic tickets and deterministic in-memory data only.
+- Do not add real credentials, customer records, private logs or production endpoints.
+- Do not add outbound network calls or persistent writes without documenting the purpose and requiring explicit opt-in.
+
+## API engineering
+- Validate request data at the API boundary.
+- Return stable, documented HTTP status codes and response shapes.
+- Keep route handlers small; move non-trivial logic into focused functions.
+- Cover successful requests, invalid input, missing resources and error behavior.
+- Keep the smoke check deterministic and safe to run locally.
+
+## Verification
+From the repository root:
+
+```bash
+python -m pip install -r {{SLUG}}/requirements.txt
+python -m pytest -q {{SLUG}}/tests
+python {{SLUG}}/src/smoke_check.py
+```
+
+The isolated workflow is `.github/workflows/{{SLUG}}.yml`. Do not claim checks passed until that workflow completes successfully.

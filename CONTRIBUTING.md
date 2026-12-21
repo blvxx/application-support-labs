@@ -3,7 +3,7 @@
 This repository is an index of independent support, incident, data and QA labs. Select one child lab and follow its own setup.
 
 1. Read AGENTS.md, README.md and the selected child project's README/runbook.
-2. For a new standard-library Python lab, start with the Project Factory at tools/project_factory/README.md rather than copying an existing project by hand.
+2. For a new standard-library, FastAPI or Playwright lab, start with the matching Project Factory template in tools/project_factory/README.md rather than copying an existing project by hand.
 3. Keep dependencies and test commands inside the selected child directory.
 4. Use synthetic tickets, users, logs, metrics and incident timelines only.
 5. Keep operational scripts read-only by default and make side effects explicit.

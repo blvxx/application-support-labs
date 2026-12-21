@@ -198,10 +198,11 @@ The repository contains nine projects, each with a path-scoped GitHub Actions wo
 
 ## Project Factory
 
-Create a new isolated Python lab with a README, AGENTS.md, starter source/tests, a path-scoped CI workflow and automatic registration in the machine-readable and human-readable inventories.
+Create an isolated standard-library Python, FastAPI or Playwright lab with source, tests, a path-scoped CI workflow and automatic registration in both root inventories.
 
 ```powershell
-py tools/project_factory/create_project.py --slug api-health-lab --title "API Health Lab" --description "A synthetic API monitoring and troubleshooting practice project."
+py tools/project_factory/create_project.py --list-templates
+py tools/project_factory/create_project.py --slug api-contract-lab --title "API Contract Lab" --description "A synthetic REST API for practicing request validation and contract tests." --template fastapi-lab --dry-run
 ```
 
-Preview first with `--dry-run`, then inspect the generated diff. See [Project Factory instructions](./tools/project_factory/README.md). The generator uses only Python's standard library and does not push commits.
+Preview first with `--dry-run`, then create and inspect the generated diff. See [Project Factory instructions](./tools/project_factory/README.md). Optional dependencies stay inside each child project; the generator does not push commits.
