@@ -379,6 +379,32 @@ def reconcile_payments(db: Session = Depends(get_db)) -> dict[str, object]:
         404: {"description": "Payment not found"},
         409: {"description": "Webhook event or payment transition conflict"},
     },
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {
+                    "schema": {
+                        "type": "object",
+                        "required": ["event_id", "payment_id", "status"],
+                        "properties": {
+                            "event_id": {"type": "string", "minLength": 3, "maxLength": 128},
+                            "payment_id": {"type": "integer", "exclusiveMinimum": 0},
+                            "status": {
+                                "type": "string",
+                                "enum": ["pending", "paid", "failed"],
+                            },
+                        },
+                    },
+                    "example": {
+                        "event_id": "evt-demo-001",
+                        "payment_id": 1,
+                        "status": "paid",
+                    },
+                }
+            },
+        }
+    },
 )
 async def receive_payment_webhook(
     request: Request,

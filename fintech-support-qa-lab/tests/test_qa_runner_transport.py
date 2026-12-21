@@ -128,4 +128,5 @@ def test_failed_preflight_sends_no_write_requests():
             webhook_secret="local-test-secret",
             requester=transport,
         )
-    assert methods == ["GET"]
+    assert methods == ["GET", "GET"]
+    assert all(method == "GET" for method in methods)
