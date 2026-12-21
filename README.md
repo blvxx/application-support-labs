@@ -32,6 +32,21 @@ This repository explores application-support engineering through Windows/Linux t
 
 A focused engineering case study covering API failure analysis, correlation-ID log triage, PostgreSQL data-integrity checks, safe escalation and incident recovery. Includes a standard-library Python CLI, unit tests, synthetic JSONL evidence, read-only SQL, a sample RCA report, p95 latency and HTTP 5xx-rate calculations, and a detailed runbook. All metrics are sample-only, not production SLOs.
 
+## API Health & Diagnostics Lab
+
+[Open the API Health Lab](./api-health-lab/)
+
+A local FastAPI exercise for distinguishing liveness from readiness, diagnosing critical and optional dependencies, and safely probing HTTP endpoints.
+
+Evidence includes:
+- Liveness, readiness and component-health endpoints with stable response models.
+- Synthetic database/cache outage states controlled through environment variables.
+- A bounded HTTP probe CLI that defaults to loopback targets and requires explicit opt-in for remote hosts.
+- API contract tests, local HTTP transport tests, Ruff checks and a deterministic smoke check.
+- A diagnostic runbook with incident simulation and L1/L2 handover evidence.
+
+The lab makes no real database or cache connections; all dependency states are simulated.
+
 ## Selected projects
 
 ### 1. Help Desk & Service Desk Operations Lab
@@ -193,7 +208,7 @@ This portfolio contains independent practice projects, synthetic incident data a
 
 ## Lab catalogue and CI boundaries
 
-The repository contains nine projects, each with a path-scoped GitHub Actions workflow. See [the full lab inventory](docs/LAB-INVENTORY.md) and its machine-readable source (`lab-inventory.json`) for exact commands, evidence and tested SHAs. The root inventory check validates metadata only; each project retains its own environment and CI gate.
+The repository contains ten projects, each with a path-scoped GitHub Actions workflow. See [the full lab inventory](docs/LAB-INVENTORY.md) and its machine-readable source (`lab-inventory.json`) for exact commands, evidence and tested SHAs. The root inventory check validates metadata only; each project retains its own environment and CI gate.
 
 
 ## Project Factory

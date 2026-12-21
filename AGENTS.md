@@ -8,6 +8,7 @@ Read root README.md and README.ru.md, then the README/docs inside the selected c
 
 ## Child project map
 - application-support-l2-lab/: Python L2 diagnostic CLI, synthetic JSONL evidence, SQL and tests.
+- api-health-lab/: FastAPI liveness/readiness diagnostics, synthetic dependency failures and a loopback-first HTTP probe CLI.
 - data-analytics/: independent PostgreSQL/Python workflow and optional dashboard.
 - fintech-support-qa-lab/: local FastAPI payment/webhook sandbox with PostgreSQL, Docker Compose, Postman and tests.
 - games-support-casebook/: documented game-support ticket scenarios and communication.
@@ -20,7 +21,7 @@ Read root README.md and README.ru.md, then the README/docs inside the selected c
 - tools/project_factory/: standard-library project generator and reusable Python lab template.
 
 ## Project Factory
-- Use tools/project_factory/README.md when creating a new standard-library Python lab.
+- Use tools/project_factory/README.md when creating a new standard-library Python, FastAPI or Playwright lab.
 - The generator must update the child folder, path-scoped workflow, lab-inventory.json and docs/LAB-INVENTORY.md together.
 - Keep PROJECT_FACTORY_ROWS_START / PROJECT_FACTORY_ROWS_END markers intact in the human-readable inventory.
 - Test factory changes with python -m unittest discover -s tools/project_factory/tests -v.

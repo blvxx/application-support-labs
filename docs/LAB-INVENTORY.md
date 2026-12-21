@@ -2,7 +2,7 @@
 
 This document is the human-readable view of lab-inventory.json. The JSON manifest is the machine-readable source used by scripts/validate_lab_inventory.py and the Lab inventory integrity workflow.
 
-The repository contains nine local projects, and every project has an independently scoped CI workflow. The Games Support Casebook is documentation-only; its workflow validates content structure, privacy reminders, handover fields and local links rather than a game runtime. This is an aggregator, not one deployable application. Do not install every dependency at the repository root or combine the child environments.
+The repository contains ten local projects, and every project has an independently scoped CI workflow. The Games Support Casebook is documentation-only; its workflow validates content structure, privacy reminders, handover fields and local links rather than a game runtime. This is an aggregator, not one deployable application. Do not install every dependency at the repository root or combine the child environments.
 
 ## Projects and labs with independent CI
 
@@ -36,7 +36,8 @@ Evidence refreshed on 21 December 2026. Each link points to a successful workflo
 | Production Incident Simulator | 5 tests passed · 20 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50629050600 | f4c2b95d |
 | Support Engineering Lab | 6 tests passed · 20 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50629050630 | f4c2b95d |
 | Support Operations Analytics | PostgreSQL 16, 6 CSV reports / 25 rows, 4 validator tests and 0 data-quality failures · 21 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50722811527 | 1bff378 |
-| Root lab inventory validator | [Catalogue integrity passed · 21 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50722811550) | 1bff378 | <!-- PROJECT_FACTORY_ROWS_END -->
+| Root lab inventory validator | [Catalogue integrity passed · 21 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50722811550) | 1bff378 | | API Health & Diagnostics | api-health-lab/ | Isolated FastAPI health/readiness service; child-local pytest and Ruff dependencies | install requirements, run pytest, Ruff and the in-process smoke check | .github/workflows/api-health-lab.yml |
+<!-- PROJECT_FACTORY_ROWS_END -->
 
 The root inventory workflow validates catalogue integrity only. It does not execute child tests. Each project retains its own CI gate; documentation checks do not imply that a game server or support platform is running.
 

@@ -212,6 +212,36 @@
         "support-operations-analytics/tests/test_validate_analytics_outputs.py",
         "support-operations-analytics/docs/metric-dictionary.md"
       ]
+    },
+    {
+      "id": "api-health-lab",
+      "directory": "api-health-lab",
+      "kind": "python-api",
+      "environment": "Isolated FastAPI health/readiness service with synthetic dependency states, bounded loopback-first HTTP probe CLI and pytest/Ruff validation",
+      "dependencies": [
+        "api-health-lab/requirements.txt"
+      ],
+      "validation": "automated",
+      "test_commands": [
+        "python -m pip install -r api-health-lab/requirements.txt",
+        "python -m pytest -q api-health-lab/tests",
+        "python -m ruff check api-health-lab/src api-health-lab/scripts api-health-lab/tests",
+        "python api-health-lab/scripts/smoke_check.py"
+      ],
+      "workflows": [
+        ".github/workflows/api-health-lab.yml"
+      ],
+      "evidence": [
+        "api-health-lab/README.md",
+        "api-health-lab/AGENTS.md",
+        "api-health-lab/requirements.txt",
+        "api-health-lab/src/api_health/main.py",
+        "api-health-lab/scripts/probe.py",
+        "api-health-lab/scripts/smoke_check.py",
+        "api-health-lab/tests/test_health_api.py",
+        "api-health-lab/tests/test_probe.py",
+        "api-health-lab/docs/diagnostic-runbook.md"
+      ]
     }
   ]
 }
