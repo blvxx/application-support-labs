@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from api_health.main import app
 
+
 @pytest.fixture
 def client(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.delenv("API_HEALTH_DATABASE_STATUS", raising=False)
