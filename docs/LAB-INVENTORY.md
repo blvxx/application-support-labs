@@ -28,15 +28,15 @@ Evidence refreshed on 21 December 2026. Each link points to a successful workflo
 |---|---|---|
 | Application Support L2 | 9 tests passed · 20 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50628638919 | 2fcb4fa7 |
 | Data Analytics | 9 tests passed on Python 3.10 and 3.12 · 20 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50629050621 | f4c2b95d |
-| Fintech Support & QA | 68 tests, 84.29% coverage, Ruff, PostgreSQL and Docker Compose; 12/12 executable QA scenarios passed · 21 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50721502948 | f3f2029 |
-| Games Support Casebook | 6 cases, 10 local links, 3 Markdown files and 7 validator tests passed · 21 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50722322758 | be5da46 |
+| Fintech Support & QA | 76 tests passed, 89.17% coverage, Ruff, PostgreSQL and Docker Compose; 12/12 QA Runner scenarios passed · 21 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50722811517 | 1bff378 |
+| Games Support Casebook | 6 cases, 10 local links, 3 Markdown files and 7 validator tests passed · 21 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50722811572 | 1bff378 |
 | Help Desk Windows Diagnostics | 3 Windows checks passed · 20 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50628638879 | 2fcb4fa7 |
 | Incident Investigation — log analyzer workflow | 19 Dec 2026 — https://github.com/blvxx/application-support-labs/actions/runs/50516849048 | a83638f3 |
 | Incident Investigation — operations workflow | 23 tests passed on Python 3.11 and 3.12 · 20 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50628638892 | 2fcb4fa7 |
 | Production Incident Simulator | 5 tests passed · 20 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50629050600 | f4c2b95d |
 | Support Engineering Lab | 6 tests passed · 20 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50629050630 | f4c2b95d |
-| Support Operations Analytics | PostgreSQL 16, 6 CSV reports / 25 rows, 4 validator tests and 0 data-quality failures · 21 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50721285457 | 7b4a557 |
-| Root lab inventory validator | [Catalogue integrity passed · 21 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50722541396) | 314837f |
+| Support Operations Analytics | PostgreSQL 16, 6 CSV reports / 25 rows, 4 validator tests and 0 data-quality failures · 21 Dec — https://github.com/blvxx/application-support-labs/actions/runs/50722811527 | 1bff378 |
+| Root lab inventory validator | [Catalogue integrity passed · 21 Dec](https://github.com/blvxx/application-support-labs/actions/runs/50722811550) | 1bff378 |
 
 The root inventory workflow validates catalogue integrity only. It does not execute child tests. Each project retains its own CI gate; documentation checks do not imply that a game server or support platform is running.
 
