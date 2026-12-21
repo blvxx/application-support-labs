@@ -53,6 +53,7 @@ The lab also includes materials for a scoped **API & Webhook Reliability Audit**
 - [Service offer (English)](docs/service-offer.en.md)
 - [Описание услуги (русский)](docs/service-offer.ru.md)
 - [Client demo walkthrough](docs/demo-walkthrough.md)
+- [Verified sample CI evidence](docs/sample-ci-evidence.md)
 - [Audit report template](docs/audit-report-template.md)
 - [Internal first-pilot readiness plan (Russian)](docs/commercial-readiness-plan.ru.md)
 

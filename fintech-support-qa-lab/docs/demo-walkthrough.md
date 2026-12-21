@@ -79,6 +79,12 @@ Use the generated artifacts to show:
 
 For a concise explanation, walk through one successful event, the same event delivered again, an invalid signature, and the reconciliation result. Use the existing Postman collection when you want to show the request/response interaction manually.
 
+
+
+### Interpreting the bundled synthetic log sample
+
+The bundled sample log intentionally includes one `ERROR` event and one `WARNING`. The diagnostics rules can therefore recommend P2 even when the API health, readiness, reconciliation, and database checks are healthy. This is a triage signal from the synthetic fixture, not evidence of a live service outage. See [the recorded sample CI evidence](sample-ci-evidence.md) before presenting this output to a client.
+
 ## 5. Stop and clean up
 
 Only after saving the synthetic evidence you intend to keep:
