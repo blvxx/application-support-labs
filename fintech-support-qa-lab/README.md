@@ -43,8 +43,8 @@ pytest -q
 
 ## CI evidence
 
-[Fintech Support QA Lab — successful GitHub Actions run](https://github.com/blvxx/application-support-labs/actions/runs/50659976745)  
-Verified revision: `ef43145` · **43 tests passed** against the PostgreSQL CI service. CI generated 12 QA scenarios in JSON/Markdown, ran the isolated incident simulator and read-only PostgreSQL diagnostics, and uploaded JUnit, scenario, simulator and handover artifacts. Docker Compose smoke passed with five repeated read-only API health/readiness probes and PostgreSQL reconciliation. Pytest reports one non-blocking upstream Starlette/AnyIO deprecation warning.
+[Fintech Support QA Lab — successful GitHub Actions run](https://github.com/blvxx/application-support-labs/actions/runs/50719860499)  
+Verified revision: `cd01fb1` · **52 tests passed** against the PostgreSQL CI service. Docker Compose smoke passed against the local API and PostgreSQL, including **12/12 executable QA scenarios** with persisted-state, webhook-idempotency and ledger assertions. CI uploaded the runner's JSON/Markdown evidence, JUnit, scenario catalogue, incident simulation and support handover artifacts. One non-blocking upstream Starlette/AnyIO deprecation warning remains.
 
 ## Simulate a financial incident
 
@@ -108,15 +108,23 @@ Start the stack from this directory:
 docker compose up --build -d
 ```
 
-Run the suite from the same directory. The Compose API is configured with the matching local-only demo secret:
+Run the suite from the same directory. The Compose API container has a local-only demo secret configured. The process launching the runner must receive the same value too.
+
+PowerShell (Windows):
+
+```powershell
+$env:WEBHOOK_SECRET = "local-demo-secret-change-me"
+python scripts/run_qa_scenarios.py --base-url http://127.0.0.1:8000 --allow-write --json-output reports/local-qa-runner.json --markdown-output reports/local-qa-runner.md
+```
+
+Bash:
 
 ```bash
-python scripts/run_qa_scenarios.py \
-  --base-url http://127.0.0.1:8000 \
-  --allow-write \
-  --json-output reports/local-qa-runner.json \
-  --markdown-output reports/local-qa-runner.md
+export WEBHOOK_SECRET=local-demo-secret-change-me
+python scripts/run_qa_scenarios.py --base-url http://127.0.0.1:8000 --allow-write --json-output reports/local-qa-runner.json --markdown-output reports/local-qa-runner.md
 ```
+
+The value above is deliberately a demo secret for this disposable sandbox; the API container and runner process must use the same local test value. Do not reuse it for any real integration.
 
 The runner is intentionally limited to literal loopback IPs over plain HTTP, requires the explicit `--allow-write` opt-in, reads `WEBHOOK_SECRET` from the environment, and never follows redirects. It creates synthetic payments and changes states; it does not delete rows or reset the database. Use only a disposable local lab database, never an existing or production database. After reviewing any evidence you need, stop the stack with `docker compose down -v`; this removes the Compose database volume and its contents.
 

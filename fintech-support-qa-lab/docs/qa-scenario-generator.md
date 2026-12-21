@@ -56,14 +56,13 @@ Start the disposable local Compose stack, then run from this directory:
 
 ```bash
 docker compose up --build -d
-python scripts/run_qa_scenarios.py \
-  --base-url http://127.0.0.1:8000 \
-  --allow-write \
-  --json-output reports/local-qa-runner.json \
-  --markdown-output reports/local-qa-runner.md
+
+# PowerShell: set the same local secret as the API container.
+$env:WEBHOOK_SECRET = "local-demo-secret-change-me"
+python scripts/run_qa_scenarios.py --base-url http://127.0.0.1:8000 --allow-write --json-output reports/local-qa-runner.json --markdown-output reports/local-qa-runner.md
 ```
 
-The API and runner must use the same local `WEBHOOK_SECRET`. The Compose file supplies the documented demo value for this sandbox. For a separately started API, set the same environment variable on both processes; do not pass it on the command line.
+The API container and runner process must use the same local `WEBHOOK_SECRET`. The Compose file supplies the demo value to the container; you must also set it in the shell that launches the runner. In PowerShell, use `$env:WEBHOOK_SECRET = "local-demo-secret-change-me"`; in Bash, use `export WEBHOOK_SECRET=local-demo-secret-change-me`. For a separately started API, set the same environment variable on both processes; do not pass it on the command line. The value is only for this disposable sandbox.
 
 The runner checks all scenario IDs against the catalogue and reports PASS/FAIL per case. It verifies rejected requests leave persisted counts unchanged, invalid webhooks do not settle payments, a ten-request retry burst creates one webhook event and exactly two ledger entries, a paid payment cannot transition to failed, and reconciliation is read-only. Reconciliation counts include payments, webhook events, journals and ledger lines.
 
