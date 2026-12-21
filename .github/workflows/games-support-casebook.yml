@@ -1,0 +1,45 @@
+name: Games Support Casebook
+
+on:
+  push:
+    paths:
+      - "games-support-casebook/**"
+      - ".github/workflows/games-support-casebook.yml"
+  pull_request:
+    paths:
+      - "games-support-casebook/**"
+      - ".github/workflows/games-support-casebook.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: games-support-casebook-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  documentation-quality:
+    name: Case structure, privacy and link validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate casebook content
+        run: python games-support-casebook/scripts/validate_casebook.py --casebook-dir games-support-casebook --json-output games-support-casebook/reports/casebook-validation.json
+      - name: Run validator unit tests
+        working-directory: games-support-casebook
+        run: python -m unittest discover -s tests -v
+      - name: Upload casebook quality report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: games-support-casebook-validation
+          path: games-support-casebook/reports/casebook-validation.json
+          if-no-files-found: warn
+          retention-days: 14

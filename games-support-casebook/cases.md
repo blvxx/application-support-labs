@@ -29,10 +29,13 @@ All scenarios below are fictional and intended for interview practice.
 - Entitlement is granted but balance display is stale: route to the game/client team with build, platform and reproduction evidence.
 - Several users are affected: link reports to an incident and notify the incident owner.
 
-**Internal note**
+**Internal note / handover**
 
 `Player reports charged purchase / missing currency. Platform: [value]. Order ref: [redacted/reference]. Purchase time: [UTC]. Store state: [verified state]. Entitlement state: [verified state]. Scope: [single/multiple]. Next owner: [team]. Next update due: [time].`
 
+**Privacy / security boundary**
+
+Do not request passwords, one-time codes, recovery phrases or full payment-card details. Keep order references in approved support tooling and redact unrelated player or payment data from shared evidence.
 ## GS-002 — Suspected account compromise
 
 **Player message**
@@ -57,6 +60,13 @@ All scenarios below are fictional and intended for interview practice.
 
 Immediate handoff to Account Security. Include verified account reference, reported time window, changes described by the player, verification status and any known linked reports. Do not place sensitive account data in general chat or broad team channels.
 
+**Internal note / handover**
+
+Summary: Player reports unauthorised account access and an email change. Verified ownership: [approved workflow result]. Last known access: [UTC]. Reported changes: [player-stated changes]. Audit evidence: [restricted reference]. Related reports: [count/reference]. Owner: Account Security. Next update due: [time].
+
+**Privacy / security boundary**
+
+Do not request or record passwords, one-time codes, recovery phrases or full payment-card details. Keep audit references in the restricted security workflow; share only the minimum approved account reference with authorised responders.
 ## GS-003 — Cannot log in after update
 
 **Player message**
@@ -81,6 +91,13 @@ Immediate handoff to Account Security. Include verified account reference, repor
 
 Group matching reports by build, OS and error signature. Send the client/release team the version, affected platforms, approximate start time, error code, reproduction rate and examples with personal data redacted. Don't recommend reinstalling or clearing data until account/data sync implications are understood.
 
+**Internal note / handover**
+
+Summary: Client closes during loading after a reported update. Platform/device/OS: [verified values]. Game build: [version]. First seen: [UTC]. Error signature: [code]. Reproduction: [steps/result]. Known issue or release correlation: [verified / not confirmed]. Owner: Client / Release team. Next update due: [time].
+
+**Privacy / security boundary**
+
+Ask only for the minimum diagnostic data needed. Tell the player to hide account identifiers and unrelated personal information in screenshots; never request passwords, one-time codes, recovery phrases or full payment-card details.
 ## GS-004 — High ping and disconnects
 
 **Player message**
@@ -105,6 +122,13 @@ Group matching reports by build, OS and error signature. Send the client/release
 
 Send Network / Live Operations the region, time window, match references, observed latency and scope. Keep the ticket linked to any incident. Do not claim the player's ISP or the game server is at fault until evidence supports it.
 
+**Internal note / handover**
+
+Summary: Player reports latency spikes and match disconnects. Region/server: [value]. Platform: [value]. Match references: [approved IDs]. Time window: [UTC]. Observed ping/loss: [values, if measured]. Scope: [single player / matching reports]. Client-side checks: [results]. Owner: Network / Live Operations. Next update due: [time].
+
+**Privacy / security boundary**
+
+Use approved telemetry and minimum match references. Never request passwords, one-time codes, recovery phrases or full payment-card details. Do not request router credentials, unrestricted network captures or unrelated device data; redact player identifiers belonging to other users.
 ## GS-005 — Ban appeal
 
 **Player message**
@@ -129,6 +153,13 @@ Send Network / Live Operations the region, time window, match references, observ
 
 Route to the moderation / enforcement review queue. Include the appeal reference, player's stated context and relevant timestamps. Communicate the expected review process without guaranteeing a deadline not published by the company.
 
+**Internal note / handover**
+
+Summary: Player requests review of an enforcement decision. Account reference: [approved reference]. Enforcement reference: [ID]. Date/time: [UTC]. Existing appeal: [yes/no/reference]. Player context: [neutral summary]. Policy route: [published process]. Owner: Moderation / Enforcement Review. Outcome: pending review; no result promised. Next update due: [published target or time].
+
+**Privacy / security boundary**
+
+Keep enforcement evidence and detection details within authorised moderation tools. Never request passwords, one-time codes, recovery phrases or full payment-card details. Do not disclose anti-cheat signals or include other players' personal data in the handover.
 ## GS-006 — Toxicity / abusive behavior report
 
 **Player message**
@@ -152,3 +183,11 @@ Route to the moderation / enforcement review queue. Include the appeal reference
 **Escalation**
 
 Immediate moderation/safety review for credible threats or doxxing. Include objective evidence, exact wording where necessary, timestamps, affected accounts and the urgency rationale. Avoid speculative conclusions about identity or intent.
+
+**Internal note / handover**
+
+Summary: Player reports abusive contact and a possible real-world threat. Report / match / chat references: [approved IDs]. Threat wording: [minimum necessary exact excerpt]. Time window: [UTC]. Evidence preserved: [restricted reference]. Immediate danger: [reported / assessed / unknown]. Doxxing or repeated contact: [verified indicators]. Owner: Safety / Moderation. Urgency rationale: [objective facts]. Next update due: [time].
+
+**Privacy / security boundary**
+
+Preserve original evidence in the restricted moderation/safety workflow. Do not ask the player to publish personal details, do not redistribute screenshots broadly, and redact unrelated account or bystander data. Never request passwords, one-time codes, recovery phrases or full payment-card details.

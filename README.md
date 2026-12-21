@@ -145,7 +145,7 @@ Evidence includes:
 - Internal ticket notes and concise handover examples.
 - Prioritisation and communication guidance.
 
-All players, products, tickets and incidents are fictional practice scenarios, not real customer support records.
+All players, products, tickets and incidents are fictional practice scenarios, not real customer support records. A standard-library validator and path-scoped CI check case structure, handover fields, privacy boundaries, the case index and relative Markdown links; qualitative editorial review remains separate.
 
 ## Incident investigation map
 

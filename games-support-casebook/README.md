@@ -42,3 +42,17 @@ Player communication · ticket triage · prioritisation · incident awareness ·
 ## Boundaries
 
 The example priorities and response targets are illustrative only; a real support team must follow its own published policy and contractual SLA. Support must not bypass account security, reverse enforcement decisions without authority, promise refunds or compensation without approval, or request secrets from players.
+
+
+## Automated documentation QA
+
+Run the structural, privacy and local-link validator from the repository root:
+
+```bash
+python games-support-casebook/scripts/validate_casebook.py --casebook-dir games-support-casebook
+python -m unittest discover -s games-support-casebook/tests -v
+```
+
+The validator requires all six case IDs and checks seven required sections per case, owner/next-update fields in handovers, credential/privacy reminders, the README index and relative Markdown links. CI uploads a JSON quality report. This validates document structure; it does not replace editorial review of tone or a real company's policies. See [validation details](VALIDATION.md).
+
+A project-specific [AGENTS.md](AGENTS.md) records the content and privacy rules.

@@ -159,16 +159,24 @@
       "id": "games-support-casebook",
       "directory": "games-support-casebook",
       "kind": "documentation",
-      "environment": "editorial casebook; no runtime dependencies",
+      "environment": "Documentation-only game-support casebook with standard-library structure, privacy and Markdown-link validator plus CI",
       "dependencies": [],
-      "validation": "manual",
+      "validation": "automated",
       "test_commands": [
-        "Manual review of case clarity, reproducible steps and privacy-safe examples"
+        "python games-support-casebook/scripts/validate_casebook.py --casebook-dir games-support-casebook",
+        "python -m unittest discover -s games-support-casebook/tests -v"
       ],
-      "workflows": [],
+      "workflows": [
+        ".github/workflows/games-support-casebook.yml"
+      ],
       "evidence": [
+        "games-support-casebook/README.md",
         "games-support-casebook/cases.md",
-        "games-support-casebook/priority-and-communication.md"
+        "games-support-casebook/priority-and-communication.md",
+        "games-support-casebook/AGENTS.md",
+        "games-support-casebook/VALIDATION.md",
+        "games-support-casebook/scripts/validate_casebook.py",
+        "games-support-casebook/tests/test_validate_casebook.py"
       ]
     },
     {
