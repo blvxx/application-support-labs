@@ -29,7 +29,7 @@ A local, synthetic payment API and webhook sandbox for support engineering, inte
 - Generated handover reports must state evidence boundaries and must not assert root cause without corroborating evidence.
 - QA scenario templates must use synthetic placeholders, stable IDs and explicit expected behavior; valid webhook examples must never embed a real secret or precomputed signature.
 - Keep OpenAPI route contracts explicit, including raw-body webhook schema, signature header and documented error responses; update contract regression tests whenever a route changes.
-- Keep Ruff checks active for the QA runner and transport/contract tests; maintain at least 80% measured coverage for app and scripts in CI.
+- Keep Ruff checks active for the QA runner and transport/CLI/contract tests; maintain at least 80% measured coverage for app and scripts in CI. Cover safe CLI opt-in, env-secret loading, output files, stdout mode and sanitized error handling.
 - Scenario generation is offline and must not send requests to an API or payment provider.
 - The unified QA Runner must implement exactly the catalogue scenario IDs and assert both HTTP responses and persisted state; keep its transport loopback-only, require an explicit write opt-in, use only a local test secret from the environment, and never follow redirects.
 - The runner creates synthetic rows and does not clean or reset databases. Documentation and CI must use a disposable lab database; never claim it is safe for production or shared environments.

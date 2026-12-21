@@ -13,7 +13,7 @@ A practical sandbox for demonstrating API testing, SQL investigation, incident t
 - Isolated financial incident simulator for duplicate-payment candidates, stale pending payments and ledger corruption.
 - Read-only support diagnostics CLI with API/PostgreSQL/log checks, priority classification and Markdown L2 handover.
 - Data-driven QA scenario generator plus a local QA Runner that executes all 12 cases and verifies HTTP responses, payment states, webhook idempotency and ledger persistence.
-- Automated API tests with pytest and FastAPI TestClient.
+- Automated API, OpenAPI contract, QA Runner transport and CLI tests with pytest and FastAPI TestClient; Ruff and pytest-cov checks are part of CI.
 - HMAC-SHA256 webhook signature validation.
 - Idempotent webhook processing with event-ID uniqueness and canonical payload-hash conflict detection; harmless JSON whitespace/key-order differences do not create false conflicts.
 - Strict minor-unit integer validation and normalized customer/event identifiers.
