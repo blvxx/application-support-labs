@@ -12,7 +12,7 @@ A practical sandbox for demonstrating API testing, SQL investigation, incident t
 - Read-only payment/ledger reconciliation endpoint with machine-readable discrepancy findings.
 - Isolated financial incident simulator for duplicate-payment candidates, stale pending payments and ledger corruption.
 - Read-only support diagnostics CLI with API/PostgreSQL/log checks, priority classification and Markdown L2 handover.
-- Data-driven QA scenario generator for positive, negative, webhook-security, state-transition and idempotency cases.
+- Data-driven QA scenario generator plus a local QA Runner that executes all 12 cases and verifies HTTP responses, payment states, webhook idempotency and ledger persistence.
 - Automated API tests with pytest and FastAPI TestClient.
 - HMAC-SHA256 webhook signature validation.
 - Idempotent webhook processing with event-ID uniqueness and canonical payload-hash conflict detection; harmless JSON whitespace/key-order differences do not create false conflicts.
@@ -97,6 +97,30 @@ python scripts/generate_qa_scenarios.py --format markdown --output reports/qa-sc
 ```
 
 The catalogue includes validation, signature, unknown-payment, malformed-payload, terminal-state, retry-burst and reconciliation cases. It does not call the API or contain a real webhook secret. Follow [docs/qa-scenario-generator.md](docs/qa-scenario-generator.md) to execute the templates safely.
+
+## Execute the complete local QA suite
+
+The scenario generator above creates templates only. The unified runner executes all 12 scenarios against a local API and writes per-case PASS/FAIL evidence. It checks both HTTP results and persisted row counts, including exactly two ledger lines and one webhook event after a ten-delivery retry burst.
+
+Start the stack from this directory:
+
+```bash
+docker compose up --build -d
+```
+
+Run the suite from the same directory. The Compose API is configured with the matching local-only demo secret:
+
+```bash
+python scripts/run_qa_scenarios.py \
+  --base-url http://127.0.0.1:8000 \
+  --allow-write \
+  --json-output reports/local-qa-runner.json \
+  --markdown-output reports/local-qa-runner.md
+```
+
+The runner is intentionally limited to literal loopback IPs over plain HTTP, requires the explicit `--allow-write` opt-in, reads `WEBHOOK_SECRET` from the environment, and never follows redirects. It creates synthetic payments and changes states; it does not delete rows or reset the database. Use only a disposable local lab database, never an existing or production database. After reviewing any evidence you need, stop the stack with `docker compose down -v`; this removes the Compose database volume and its contents.
+
+For API contract and state verification in CI, pytest runs the same runner against an isolated FastAPI test database. Docker Compose CI also executes the runner over real local HTTP and PostgreSQL.
 
 ## Analyze the synthetic logs
 

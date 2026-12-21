@@ -29,6 +29,9 @@ A local, synthetic payment API and webhook sandbox for support engineering, inte
 - Generated handover reports must state evidence boundaries and must not assert root cause without corroborating evidence.
 - QA scenario templates must use synthetic placeholders, stable IDs and explicit expected behavior; valid webhook examples must never embed a real secret or precomputed signature.
 - Scenario generation is offline and must not send requests to an API or payment provider.
+- The unified QA Runner must implement exactly the catalogue scenario IDs and assert both HTTP responses and persisted state; keep its transport loopback-only, require an explicit write opt-in, use only a local test secret from the environment, and never follow redirects.
+- The runner creates synthetic rows and does not clean or reset databases. Documentation and CI must use a disposable lab database; never claim it is safe for production or shared environments.
+- Add read-only reconciliation counters only for the operational row counts required by QA evidence; do not expose raw customer references, signatures or secret material.
 - Treat the demo ledger as illustrative, not a complete accounting model. Do not claim real accounting, banking or regulatory correctness.
 - SQL investigation examples should be read-only. Do not introduce manual state-repair SQL as a normal recovery path.
 - Do not log secrets or raw authorization/signature material.
@@ -45,6 +48,7 @@ python scripts/analyze_logs.py --level ERROR
 python scripts/simulate_financial_incident.py
 python scripts/support_diagnostics.py
 python scripts/generate_qa_scenarios.py --format json --output reports/qa-scenarios.json
+WEBHOOK_SECRET=local-demo-secret-change-me python scripts/run_qa_scenarios.py --base-url http://127.0.0.1:8000 --allow-write
 ```
 
 The CI workflow runs the test suite against a PostgreSQL service, runs the isolated incident simulator, and separately builds/runs Docker Compose with read-only API/PostgreSQL diagnostics and uploaded handover artifacts. Report only checks that have actually passed; do not claim production readiness, financial correctness certification or real payment processing.

@@ -84,7 +84,7 @@ Evidence includes:
 - Atomic double-entry demo ledger and read-only payment reconciliation.
 - Isolated synthetic incident simulator for duplicate-payment candidates, stale pending payments and ledger corruption, with a JSON evidence report and safe recovery recommendations.
 - Read-only support diagnostics CLI with API/PostgreSQL/log checks, priority classification and Markdown L2 handover.
-- Offline QA scenario generator for positive, negative, webhook-security, state-transition and idempotency cases.
+- Offline QA scenario generator plus a loopback-only local Runner that executes all 12 cases and verifies HTTP responses, persisted payment/webhook state and ledger idempotency.
 - SQL investigation playbook, Postman collection, Docker Compose and downloadable CI evidence artifacts.
 
 ### 5. Support Operations Analytics

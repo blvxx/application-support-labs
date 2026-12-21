@@ -58,7 +58,7 @@
 
 [Открыть проект](./fintech-support-qa-lab/)
 
-Локальный FastAPI sandbox: health/readiness, PostgreSQL, HMAC webhook verification, idempotency, double-entry ledger и read-only сверка. Есть изолированный симулятор финансовых инцидентов, диагностический CLI с приоритизацией и L2 handover, генератор позитивных и негативных QA-сценариев, SQL playbook, Postman, анализ синтетических логов, Docker Compose и GitHub Actions artifacts.
+Локальный FastAPI sandbox: health/readiness, PostgreSQL, HMAC webhook verification, idempotency, double-entry ledger и read-only сверка. Есть изолированный симулятор финансовых инцидентов, диагностический CLI с приоритизацией и L2 handover, генератор сценариев и локальный QA Runner для выполнения всех 12 проверок с контролем HTTP, состояния платежей, webhook idempotency и записей реестра. Также включены SQL playbook, Postman, анализ синтетических логов, Docker Compose и GitHub Actions artifacts.
 
 ### 5. Support Operations Analytics
 

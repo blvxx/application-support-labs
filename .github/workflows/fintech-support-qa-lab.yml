@@ -107,6 +107,8 @@ jobs:
         run: docker compose -f fintech-support-qa-lab/docker-compose.yml up --build -d
       - name: Verify API health and payment persistence
         shell: bash
+        env:
+          WEBHOOK_SECRET: local-demo-secret-change-me
         run: |
           set -euo pipefail
           COMPOSE="docker compose -f fintech-support-qa-lab/docker-compose.yml"
@@ -143,7 +145,14 @@ jobs:
             --json-output test-results/fintech-support-diagnostics.json \
             --markdown-output test-results/fintech-support-handover.md
           python -c 'import json; d=json.load(open("test-results/fintech-support-diagnostics.json", encoding="utf-8")); assert d["api"]["checks"]["/health"]["iterations"] == 5; assert d["api"]["checks"]["/health"]["status"] == "healthy"; assert d["api"]["checks"]["/health/ready"]["status"] == "healthy"; assert d["api"]["checks"]["/ops/reconciliation"]["status"] == "healthy"; assert d["database"]["status"] == "available"; assert d["database"]["engine"] == "postgresql"'
-          echo "Docker Compose API, PostgreSQL and read-only diagnostics smoke test passed for payment $payment_id"
+
+          python fintech-support-qa-lab/scripts/run_qa_scenarios.py \
+            --base-url http://127.0.0.1:8000 \
+            --allow-write \
+            --json-output test-results/fintech-local-qa-runner.json \
+            --markdown-output test-results/fintech-local-qa-runner.md
+          python -c 'import json; r=json.load(open("test-results/fintech-local-qa-runner.json", encoding="utf-8")); assert r["summary"]["total"] == 12; assert r["summary"]["passed"] == 12; assert r["summary"]["failed"] == 0'
+          echo "Docker Compose API, PostgreSQL, diagnostics and 12-case local QA Runner passed for payment $payment_id"
       - name: Upload support diagnostic and handover reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -152,5 +161,7 @@ jobs:
           path: |
             test-results/fintech-support-diagnostics.json
             test-results/fintech-support-handover.md
+            test-results/fintech-local-qa-runner.json
+            test-results/fintech-local-qa-runner.md
           if-no-files-found: warn
           retention-days: 14

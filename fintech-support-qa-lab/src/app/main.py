@@ -299,6 +299,8 @@ def build_reconciliation_report(db: Session) -> dict[str, object]:
         "status": "ok" if not findings else "issues_found",
         "payments_checked": len(payments),
         "journals_checked": len({entry.journal_id for entry in entries}),
+        "ledger_entries_checked": len(entries),
+        "webhook_events_checked": db.query(WebhookEvent).count(),
         "findings": findings,
     }
 

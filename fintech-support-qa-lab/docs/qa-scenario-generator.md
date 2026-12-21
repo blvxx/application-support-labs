@@ -48,6 +48,27 @@ Each case includes a stable ID, category, priority, method, endpoint, prerequisi
 
 The generated catalogue is a test-design aid, not proof that the cases have been executed. Automated execution evidence comes from pytest and the FinTech GitHub Actions workflow.
 
+## Execute the catalogue with the local QA Runner
+
+The unified runner now implements the 12 catalogue IDs and performs the requests, signatures and state assertions automatically. It is separate from the offline generator: generating a catalogue does not execute it.
+
+Start the disposable local Compose stack, then run from this directory:
+
+```bash
+docker compose up --build -d
+python scripts/run_qa_scenarios.py \
+  --base-url http://127.0.0.1:8000 \
+  --allow-write \
+  --json-output reports/local-qa-runner.json \
+  --markdown-output reports/local-qa-runner.md
+```
+
+The API and runner must use the same local `WEBHOOK_SECRET`. The Compose file supplies the documented demo value for this sandbox. For a separately started API, set the same environment variable on both processes; do not pass it on the command line.
+
+The runner checks all scenario IDs against the catalogue and reports PASS/FAIL per case. It verifies rejected requests leave persisted counts unchanged, invalid webhooks do not settle payments, a ten-request retry burst creates one webhook event and exactly two ledger entries, a paid payment cannot transition to failed, and reconciliation is read-only. Reconciliation counts include payments, webhook events, journals and ledger lines.
+
+Use a disposable local database only. The runner requires `--allow-write`, accepts only literal loopback IPv4/IPv6 addresses, uses plain HTTP, and does not follow redirects. It creates synthetic records and does not delete them. The runner report excludes secrets and raw response bodies. Stop Compose with `docker compose down -v` only when you are ready to remove that disposable database volume.
+
 ## Safety boundary
 
 Use only the local synthetic lab. Do not send examples to a real payment provider or production endpoint. Do not use real cardholder data, customer identifiers, event IDs or secrets.
