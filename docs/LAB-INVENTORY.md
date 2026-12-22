@@ -9,7 +9,6 @@ The repository contains ten local projects, and every project has an independent
 | Lab | Directory | Environment | Local validation | CI workflow(s) | <!-- PROJECT_FACTORY_ROWS_START -->
 |---|---|---|---|---|
 | Application Support L2 | application-support-l2-lab/ | Python standard library | python -m unittest discover -s application-support-l2-lab/tests -v | .github/workflows/application-support-l2-lab.yml |
-| Data Analytics | data-analytics/ | Isolated Python data project; install only data-analytics/requirements.txt | python -m pytest -q data-analytics/tests and run src/analysis.py | .github/workflows/data-analytics.yml |
 | Fintech Support & QA | fintech-support-qa-lab/ | Isolated Python/FastAPI project with PostgreSQL CI, incident simulation, offline scenario catalogue, loopback-only write-opt-in QA runner and read-only diagnostics | pytest, Ruff, coverage, Docker Compose/API/PostgreSQL diagnostics and 12-case runner | .github/workflows/fintech-support-qa-lab.yml |
 | Games Support Casebook | games-support-casebook/ | Documentation-only Markdown project with a standard-library structure/privacy/link validator | Validate six cases, seven required sections, handover fields and local links; run unittest checks | .github/workflows/games-support-casebook.yml |
 | Help Desk Operations | help-desk-operations-lab/ | Windows PowerShell diagnostics and static HTML simulator | PowerShell parsing/static checks and read-only diagnostic smoke | .github/workflows/help-desk-operations-lab.yml |
