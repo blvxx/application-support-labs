@@ -6,10 +6,6 @@
 
 Этот репозиторий объединяет исполняемые инженерные лаборатории, исходный код, диагностические инструменты, runbooks и синтетические сценарии инцидентов. Начать можно с [инженерного разбора Application Support L2](https://blvxx.github.io/portfolio/case-studies.html#support): там собраны архитектура, CLI и границы доказательств.
 
-<!-- PROFILE_CARD_START -->
-<!-- Approved original 400x400 visual card. Add at assets/profile-card.webp without cropping or resizing. -->
-<!-- PROFILE_CARD_END -->
-
 Лаборатории предназначены для изучения и локального запуска; границы синтетических данных и учебных сценариев отмечены отдельно.
 
 ## Ключевые компетенции
@@ -121,7 +117,6 @@
 ---
 
 **Артём Калинин** · [GitHub](https://github.com/blvxx) · [Портфолио](https://blvxx.github.io/portfolio/) · [Telegram](https://t.me/blvlxx) · [Email](mailto:blvx8x@gmail.com)
-
 
 ## Фабрика новых проектов
 
