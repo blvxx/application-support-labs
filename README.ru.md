@@ -91,10 +91,13 @@
 
 ### Другие инженерные материалы
 
-- [SQL + Python Data Analytics](./data-analytics/) — PostgreSQL/Python workflow, KPI, проверки и отчёты.
 - [Delivery & UAT Simulation](./docs/delivery-simulation/) — учебные product brief, backlog, change request, review, UAT handover и retrospective.
 - [FinTech Service Diagnostics](https://github.com/blvxx/qa-engineering-labs/tree/main/fintech-qa-platform) — сервисные проверки, PostgreSQL, Docker Compose и controlled outage/recovery tests.
 - [AI Support Triage Agent](https://github.com/blvxx/python-backend-projects/tree/main/ai-support-triage-agent) — retrieval-grounded triage prototype с проверкой evidence и обязательным human review.
+
+### Архивная лаборатория
+
+Ранний учебный e-commerce analytics пример сохранён в [`archive/legacy-data-analytics/`](./archive/legacy-data-analytics/). Актуальное направление аналитики находится в [Data Analytics Projects & Dashboards](https://github.com/blvxx/Data-Analytics-Projects-Dashboards).
 
 ## Подход к инциденту
 
@@ -108,7 +111,7 @@
 
 ## Каталог лабораторий и проверок
 
-Все десять лабораторий имеют отдельные CI workflow. В том числе документационный Games Support Casebook: его workflow автоматически проверяет структуру кейсов, приватность, handover и локальные Markdown-ссылки. [Каталог и границы проверок](./docs/LAB-INVENTORY.md) · [Машиночитаемый inventory](./lab-inventory.json). Корневая проверка контролирует только каталог и не объединяет зависимости отдельных проектов.
+Все девять активных лабораторий имеют отдельные CI workflow. В том числе документационный Games Support Casebook: его workflow автоматически проверяет структуру кейсов, приватность, handover и локальные Markdown-ссылки. [Каталог и границы проверок](./docs/LAB-INVENTORY.md) · [Машиночитаемый inventory](./lab-inventory.json). Корневая проверка контролирует только каталог и не объединяет зависимости отдельных проектов.
 
 ## Прозрачность
 
