@@ -1,3 +1,5 @@
+> **Archived on 2026-12-22:** this standalone synthetic e-commerce analytics exercise is retained for reference and is no longer an active Application Support lab. The maintained analytics portfolio is [Data Analytics Projects & Dashboards](https://github.com/blvxx/Data-Analytics-Projects-Dashboards). Its original run instructions below are preserved for historical reproducibility.
+
 # SQL + Python Data Analytics: E-commerce Sales
 
 A reproducible end-to-end analytics case study built with **PostgreSQL, Python and pandas**. The project explores a synthetic e-commerce order dataset and turns raw transactions into business KPIs and decision-oriented findings.
