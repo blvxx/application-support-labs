@@ -108,19 +108,13 @@ Topics:
 - Backlog age and workload distribution.
 - Data-quality checks and metric caveats.
 
-### 6. SQL + Python Data Analytics
-
-[Open project](./data-analytics/)
-
-A PostgreSQL/Python data workflow with validation, KPI calculations, tests and CSV/JSON reporting. The dataset is synthetic.
-
-### 7. Delivery and UAT Simulation
+### 6. Delivery and UAT Simulation
 
 [Open documentation](./docs/delivery-simulation/)
 
 A fictional support-operations automation delivery package with product brief, prioritised backlog, change request, review record, UAT handover and incident retrospective. All stakeholders and approvals are simulated, not real client work.
 
-### 8. FinTech Service Diagnostics
+### 7. FinTech Service Diagnostics
 
 [Open project](https://github.com/blvxx/qa-engineering-labs/tree/main/fintech-qa-platform)
 
@@ -128,7 +122,7 @@ A complementary payment/ledger sandbox with service health checks, PostgreSQL, D
 
 [CI workflow](https://github.com/blvxx/qa-engineering-labs/actions/workflows/fintech-qa-platform.yml)
 
-### 9. Production Incident Simulator — Alert to RCA
+### 8. Production Incident Simulator — Alert to RCA
 
 [Open project](./production-incident-simulator/)
 
@@ -142,7 +136,7 @@ Evidence includes:
 
 [Successful CI workflow](https://github.com/blvxx/application-support-labs/actions/workflows/production-incident-simulator.yml)
 
-### 10. Games Support Casebook
+### 9. Games Support Casebook
 
 [Open casebook](./games-support-casebook/)
 
@@ -214,3 +208,7 @@ py tools/project_factory/create_project.py --slug api-contract-lab --title "API 
 ```
 
 Preview first with `--dry-run`, then create and inspect the generated diff. See [Project Factory instructions](./tools/project_factory/README.md). Optional dependencies stay inside each child project; the generator does not push commits.
+
+## Archived lab
+
+The early standalone synthetic e-commerce analytics exercise is preserved under [`archive/legacy-data-analytics/`](./archive/legacy-data-analytics/). The maintained analytics portfolio is [Data Analytics Projects & Dashboards](https://github.com/blvxx/Data-Analytics-Projects-Dashboards).
