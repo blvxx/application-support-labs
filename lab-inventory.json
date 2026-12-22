@@ -20,26 +20,6 @@
       ]
     },
     {
-      "id": "data-analytics",
-      "directory": "data-analytics",
-      "kind": "python-data",
-      "environment": "isolated child project; install only data-analytics/requirements.txt",
-      "dependencies": [
-        "data-analytics/requirements.txt"
-      ],
-      "validation": "automated",
-      "test_commands": [
-        "python -m pytest -q data-analytics/tests"
-      ],
-      "workflows": [
-        ".github/workflows/data-analytics.yml"
-      ],
-      "evidence": [
-        "data-analytics/tests/test_analysis.py",
-        "data-analytics/data/orders.csv"
-      ]
-    },
-    {
       "id": "fintech-support-qa",
       "directory": "fintech-support-qa-lab",
       "kind": "python-postgres",
