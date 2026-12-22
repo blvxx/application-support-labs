@@ -85,7 +85,7 @@ Evidence includes:
 
 [Open project](./fintech-support-qa-lab/)
 
-A local FastAPI payment/webhook sandbox built to demonstrate application support and integration troubleshooting.
+A support-oriented FastAPI payment/webhook sandbox focused on operational diagnosis, read-only investigations, incident simulation and L2 handover. The dedicated [QA Engineering FinTech platform](https://github.com/blvxx/qa-engineering-labs/tree/main/fintech-qa-platform) is the canonical home for the deeper regression, browser and integration-test evidence.
 
 Evidence includes:
 - Health/readiness checks and PostgreSQL integration.
@@ -126,7 +126,7 @@ A complementary payment/ledger sandbox with service health checks, PostgreSQL, D
 
 [Open project](./production-incident-simulator/)
 
-A deterministic lab that correlates a synthetic monitoring alert with JSON Lines application logs, identifies a probable failure pattern, creates an evidence-backed timeline and proposes read-only investigation checks.
+A compact, provider-neutral first-response exercise that correlates a synthetic monitoring alert with JSON Lines logs, identifies a probable failure pattern and proposes read-only checks. Unlike the payment-specific Incident Investigation Lab, it demonstrates the short alert-to-RCA triage step.
 
 Evidence includes:
 - Alert and log correlation by service and timestamp.
