@@ -4,15 +4,9 @@
 
 > **Engineering context:** part of the [blvxx Independent Engineering lab](https://blvxx.github.io/portfolio/). This repository focuses on runnable support-engineering labs, diagnostic code, runbooks, synthetic incidents and CI evidence. [Current work](https://blvxx.github.io/portfolio/now.html) · [Project map](https://blvxx.github.io/portfolio/).
 
-
 **Incident diagnostics · Linux / Windows · API / SQL · Log analysis · Safe recovery · Automation**
 
 This repository explores application-support engineering through Windows/Linux troubleshooting, ticket workflows, identity and access checks, API/SQL diagnostics, incident investigation, safe recovery and clear technical handovers. Each lab is designed to be inspected and, where applicable, executed locally. Start with the [Application Support L2 engineering case study](https://blvxx.github.io/portfolio/case-studies.html#support) for the architecture, runnable triage CLI and evidence boundaries.
-
-<!-- PROFILE_CARD_START -->
-<!-- Approved original 400x400 visual card. Add at assets/profile-card.webp without cropping or resizing. -->
-<!-- PROFILE_CARD_END -->
-
 
 [GitHub profile](https://github.com/blvxx) · [Email](mailto:blvx8x@gmail.com) · [Telegram](https://t.me/blvlxx)
 
@@ -209,7 +203,6 @@ This portfolio contains independent practice projects, synthetic incident data a
 ## Lab catalogue and CI boundaries
 
 The repository contains ten projects, each with a path-scoped GitHub Actions workflow. See [the full lab inventory](docs/LAB-INVENTORY.md) and its machine-readable source (`lab-inventory.json`) for exact commands, evidence and tested SHAs. The root inventory check validates metadata only; each project retains its own environment and CI gate.
-
 
 ## Project Factory
 
